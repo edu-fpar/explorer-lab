@@ -5,17 +5,18 @@ description: Met au format d'Explorer-lab les contenus d'un enseignant ou d'un f
 
 # Mettre ses contenus dans une carte d'Explorer-lab
 
-Explorer-lab (`https://edu-fpar.github.io/explorer-lab/`) propose des cartes qu'on survole en 3D. Sur chaque lieu, des points lumineux mènent à des **découvertes** : une bulle courte, puis un panneau « i » avec le travail (tableau, formule Excel, graphique). Un compteur suit les découvertes par **dimension**, et une **énigme** facultative donne un fil rouge. Le contenu par défaut, *Excel pour l'humanitaire*, suit une collecte de kits du campus jusqu'à une école à l'étranger.
+Explorer-lab (`https://labs.fxparlant.net/explorer-lab/`) propose des cartes qu'on survole en 3D. Sur chaque lieu, des points lumineux mènent à des **découvertes** : une bulle courte, puis un panneau « i » avec le travail (tableau, formule Excel, graphique). Un compteur suit les découvertes par **dimension**, et une **énigme** facultative donne un fil rouge. Le contenu par défaut, *Excel pour l'humanitaire*, suit une collecte de kits du campus jusqu'à une école à l'étranger.
 
 Ton travail : transformer les contenus de l'enseignant en **un fichier `.md` au format Explorer-lab**, juste, cohérent et agréable à explorer.
 
 ## Ressources
 
-Elles sont publiées à côté de ce fichier (`https://edu-fpar.github.io/explorer-lab/skill/explorer-lab-contenus/…`) :
+Elles sont publiées à côté de ce fichier (`https://labs.fxparlant.net/explorer-lab/skill/explorer-lab-contenus/…`) :
 
 - `references/format.md` : **le format, à lire en entier avant d'écrire.**
 - `exemples/court-fr.md` : un petit fichier complet (4 découvertes, 2 dimensions, une énigme). Bon point de départ.
 - `exemples/humanitaire-fr.md` : le contenu intégré à l'appli (36 découvertes), pour voir tous les types de blocs et le ton.
+- `https://labs.fxparlant.net/explorer-lab/contenus/humanitaire-en.md` et `…/humanitaire-es.md` : le même contenu en anglais et en espagnol, à imiter quand le prof écrit dans ces langues (Excel en anglais ou en espagnol, nombres à la manière du pays).
 - `scripts/verifier.mjs` : vérifie un fichier avec le vrai lecteur de l'appli (`node scripts/verifier.mjs mon-fichier.md`), si tu peux exécuter du code.
 
 ## Démarche
@@ -47,7 +48,7 @@ Si les contenus sont minces (quelques lignes), propose d'abord un plan court : l
 2. Livre **le fichier complet** dans un bloc de code (ou en pièce jointe), nommé `<sujet>-<langue>.md`.
 3. Dis à l'enseignant comment s'en servir :
    - ouvrir la carte, lien **✎ Contenus** en haut, coller le fichier (ou le choisir), **Charger sur la carte** ;
-   - pour les élèves : publier le `.md` en ligne et donner `https://edu-fpar.github.io/explorer-lab/exploration-neon.html?src=<adresse du fichier>` (ou `exploration-diorama.html`, `exploration-sepia.html`) ;
+   - pour les élèves : publier le `.md` en ligne et donner `https://labs.fxparlant.net/explorer-lab/exploration-neon.html?src=<adresse du fichier>` (ou `exploration-diorama.html`, `exploration-sepia.html`) ;
    - pour une plateforme (Moodle…) : lien **📦 SCORM** de la carte, une fois les contenus chargés.
 
 ## Ce que la carte ne fait pas

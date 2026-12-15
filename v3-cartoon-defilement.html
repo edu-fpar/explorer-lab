@@ -2,6 +2,9 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script src="i18n-en.js"></script>
+<script src="i18n-es.js"></script>
+<script src="i18n.js"></script>
 <title>Carte · Cartoon à contours</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="commun.css">
@@ -16,9 +19,9 @@
 </head>
 <body>
 <div class="cartouche">
-  <a href="index.html">← Galerie</a>
-  <h1>3 · Cartoon à contours, en défilement</h1>
-  <p>2D vectorielle : traits épais, aplats et ombres franches (<i>cel shading</i>), plans en parallaxe. Le monde défile, du campus enneigé à l'école partenaire au soleil.<br>
+  <a href="index.html" data-t>← Galerie</a>
+  <h1 data-t>3 · Cartoon à contours, en défilement</h1>
+  <p data-t>2D vectorielle : traits épais, aplats et ombres franches (<i>cel shading</i>), plans en parallaxe. Le monde défile, du campus enneigé à l'école partenaire au soleil.<br>
   Molette, glisser ou flèches : avancer / reculer.</p>
   <button id="lecture">⏸ Pause</button>
 </div>
@@ -126,7 +129,7 @@ function panneau(g, texte, y) {
   const w = texte.length * 10.5 + 30;
   el('line', { x1: 0, y1: y + 14, x2: 0, y2: y + 40, ...trait({ 'stroke-width': 5 }), stroke: '#6b4a2b' }, g);
   el('rect', { x: -w / 2, y: y - 18, width: w, height: 34, rx: 8, fill: '#f6dca6', ...trait() }, g);
-  el('text', { x: 0, y: y + 6, 'text-anchor': 'middle', 'font-size': 17, fill: O }, g).textContent = texte;
+  el('text', { x: 0, y: y + 6, 'text-anchor': 'middle', 'font-size': 17, fill: O }, g).textContent = (window.EL ? EL.t(texte) : texte);
 }
 function neigeToit(g, d) { el('path', { d, fill: '#f3f6ff', ...trait({ 'stroke-width': 3.5 }) }, g); }
 const LIEUX = [];
@@ -176,7 +179,7 @@ lieu(2160, '📦 Local de tri (asso)', g => {
 }, 200);
 lieu(2780, '🚚 Transporteur', g => {
   el('rect', { x: -130, y: -120, width: 180, height: 90, rx: 6, fill: '#f3f3f8', ...trait() }, g);
-  el('text', { x: -40, y: -68, 'text-anchor': 'middle', 'font-size': 18, fill: '#ff7a59' }, g).textContent = 'KITS SOLIDAIRES';
+  el('text', { x: -40, y: -68, 'text-anchor': 'middle', 'font-size': 18, fill: '#ff7a59' }, g).textContent = (window.EL ? EL.t('KITS SOLIDAIRES') : 'KITS SOLIDAIRES');
   el('path', { d: 'M55,-30 V-100 H105 L135,-65 V-30Z', fill: '#ff7a59', ...trait() }, g);
   el('path', { d: 'M65,-92 H100 L120,-68 H65Z', fill: '#bfe6ff', ...trait({ 'stroke-width': 3.5 }) }, g);
   for (const x of [-90, -10, 100]) { el('circle', { cx: x, cy: -22, r: 20, fill: '#2a2540', ...trait() }, g); el('circle', { cx: x, cy: -22, r: 7, fill: '#cfd3e6' }, g); }
@@ -258,7 +261,7 @@ for (let i = 0; i < 80; i++) flocons.push({ e: el('circle', { r: 1.5 + rnd() * 2
 // ---------- défilement ----------
 let camX = 0, cible = 0, auto = true, dernier = performance.now(), glisse = null;
 const btn = document.getElementById('lecture');
-const majBtn = () => btn.textContent = auto ? '⏸ Pause' : '▶ Avancer';
+const majBtn = () => btn.textContent = auto ? (window.EL ? EL.t('⏸ Pause') : '⏸ Pause') : (window.EL ? EL.t('▶ Avancer') : '▶ Avancer');
 btn.onclick = () => { auto = !auto; majBtn(); };
 const stop = () => { auto = false; majBtn(); };
 addEventListener('wheel', e => { cible += (e.deltaY + e.deltaX) * .9; stop(); }, { passive: true });

@@ -2,6 +2,9 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script src="i18n-en.js"></script>
+<script src="i18n-es.js"></script>
+<script src="i18n.js"></script>
 <title>Carte · Ville néon</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="commun.css">
@@ -22,9 +25,9 @@
 </head>
 <body>
 <div class="cartouche">
-  <a href="index.html">← Galerie</a>
-  <h1>6 · Ville néon (synthwave)</h1>
-  <p>Nuit violette, sol en grille lumineuse, soleil rayé à l'horizon, arêtes des immeubles en néon avec halo (<i>bloom</i>), voitures volantes.<br>
+  <a href="index.html" data-t>← Galerie</a>
+  <h1 data-t>6 · Ville néon (synthwave)</h1>
+  <p data-t>Nuit violette, sol en grille lumineuse, soleil rayé à l'horizon, arêtes des immeubles en néon avec halo (<i>bloom</i>), voitures volantes.<br>
   Glisser : se déplacer · clic droit : tourner · molette : zoomer.</p>
 </div>
 <script type="module">
@@ -146,7 +149,7 @@ for (const p of LIEUX) {
   const faisceau = new THREE.Mesh(new THREE.CylinderGeometry(.6, 2.5, 90, 12, 1, true), new THREE.MeshBasicMaterial({ color: p.c, transparent: true, opacity: .03, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
   faisceau.position.y = 45; g.add(faisceau);
   const anneau = new THREE.Mesh(new THREE.RingGeometry(14, 14.6, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: p.c })); anneau.position.y = .2; g.add(anneau);
-  const d = document.createElement('div'); d.className = 'etiquette neon'; d.style.setProperty('--c', p.c); d.textContent = p.nom;
+  const d = document.createElement('div'); d.className = 'etiquette neon'; d.style.setProperty('--c', p.c); d.textContent = (window.EL ? EL.t(p.nom) : p.nom);
   const lab = new CSS2DObject(d); lab.position.set(0, 26, 0); g.add(lab);
 }
 // ville de fond

@@ -2,6 +2,9 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script src="i18n-en.js"></script>
+<script src="i18n-es.js"></script>
+<script src="i18n.js"></script>
 <title>Carte · Néon pixel art</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="commun.css">
@@ -21,9 +24,9 @@
 <canvas id="c"></canvas>
 <div id="crt"></div>
 <div class="cartouche">
-  <a href="index.html">← Galerie</a>
-  <h1>7 · Néon pixel art</h1>
-  <p>Petite résolution agrandie (pixels visibles), dégradés tramés, soleil rayé, ville en néon, lignes d'écran cathodique. Défilement façon jeu rétro, jusqu'aux palmiers de l'école partenaire.<br>
+  <a href="index.html" data-t>← Galerie</a>
+  <h1 data-t>7 · Néon pixel art</h1>
+  <p data-t>Petite résolution agrandie (pixels visibles), dégradés tramés, soleil rayé, ville en néon, lignes d'écran cathodique. Défilement façon jeu rétro, jusqu'aux palmiers de l'école partenaire.<br>
   Molette, glisser ou flèches : avancer / reculer.</p>
   <button id="lecture">⏸ Pause</button>
 </div>
@@ -94,7 +97,7 @@ const villeMilieu = ville(900, SOL - 3, 20, 60, '#1a0838', ['#7a2a8a', '#2a6a9a'
 
 // ---------- lieux ----------
 const LIEUX = [];
-function lieu(x, nom, col, dessin) { const [c, g] = calque(110, SOL); dessin(g, col); LIEUX.push({ x, nom, col, c }); }
+function lieu(x, nom, col, dessin) { const [c, g] = calque(110, SOL); dessin(g, col); LIEUX.push({ x, nom: window.EL ? EL.t(nom) : nom, col, c }); }
 function bat(g, x, w, h, col, fen = .5) {
   g.fillStyle = '#100626'; g.fillRect(x, SOL - h, w, h);
   g.fillStyle = col; g.fillRect(x, SOL - h, w, 1); g.fillRect(x, SOL - h, 1, h); g.fillRect(x + w - 1, SOL - h, 1, h);
@@ -127,7 +130,7 @@ const SPC = { a: '#1a0a2e', b: '#e0a860', c: '#a8743f', d: '#1a0a2e', e: '#ff8fa
 // ---------- défilement ----------
 let camX = 0, cible = 0, auto = true, dernier = performance.now(), glisse = null;
 const btn = document.getElementById('lecture');
-const majBtn = () => btn.textContent = auto ? '⏸ Pause' : '▶ Avancer';
+const majBtn = () => btn.textContent = auto ? (window.EL ? EL.t('⏸ Pause') : '⏸ Pause') : (window.EL ? EL.t('▶ Avancer') : '▶ Avancer');
 btn.onclick = () => { auto = !auto; majBtn(); };
 const stop = () => { auto = false; majBtn(); };
 addEventListener('wheel', e => { cible += (e.deltaY + e.deltaX) * .35; stop(); }, { passive: true });

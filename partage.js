@@ -4,7 +4,8 @@
 // Chargé à la demande par le bouton 📸 du compteur (exploration.js).
 
 export const COMPTE = 'edu.fpar';   // compte Instagram cité sur l'image et dans la légende
-const SITE = 'edu-fpar.github.io/explorer-lab';
+const t = (s, v) => window.EL ? window.EL.t(s, v) : (v ? s.replace(/\{(\w+)\}/g, (m, k) => v[k]) : s);
+const SITE = 'labs.fxparlant.net/explorer-lab';
 const FORMATS = { story: [1080, 1920], post: [1080, 1350] };
 // couleurs des bandeaux de l'image, selon l'ambiance de la carte
 const HABITS = {
@@ -16,9 +17,9 @@ const HABITS = {
 /** s : { canvas, titre, carte, trouvees, total, dims: [{icone, ok, total}], enigme: {kits, ecart, unite} | null } */
 export function ouvrirPartage(s) {
   const habit = HABITS[Object.keys(HABITS).find(k => document.body.classList.contains(k))] || HABITS.defaut;
-  const legende = () => `J’ai exploré « ${s.titre} » sur Explorer-lab (${s.carte}) : ${s.trouvees}/${s.total} découvertes` +
-    (s.enigme ? `, ${s.enigme.kits}/${s.enigme.ecart} ${s.enigme.unite} manquants expliqués` : '') +
-    `. Avec @${COMPTE} 🗺️\n#ExplorerLab #Excel #EduFpar`;
+  const legende = () => t('J’ai exploré « {titre} » sur Explorer-lab ({carte}) : {n}/{total} découvertes', { titre: s.titre, carte: s.carte, n: s.trouvees, total: s.total }) +
+    (s.enigme ? t(', {n}/{total} {unite} manquants expliqués', { n: s.enigme.kits, total: s.enigme.ecart, unite: s.enigme.unite }) : '') +
+    t('. Avec @{compte} 🗺️', { compte: COMPTE }) + '\n#ExplorerLab #Excel #EduFpar';
 
   if (!document.getElementById('partage-style')) {
     const st = document.createElement('style'); st.id = 'partage-style';
@@ -41,20 +42,20 @@ export function ouvrirPartage(s) {
 
   const fond = document.createElement('div');
   fond.className = 'partage-fond';
-  fond.innerHTML = `<div class="partage-boite" role="dialog" aria-label="Partager ma carte">
-    <div class="partage-apercu"><img alt="Image à partager"></div>
+  fond.innerHTML = `<div class="partage-boite" role="dialog" aria-label="${t('Partager ma carte')}">
+    <div class="partage-apercu"><img alt="${t('Image à partager')}"></div>
     <div class="partage-droite">
-      <h2>📸 Partager ma carte</h2>
-      <div class="partage-formats"><button data-f="story" class="actif">Story (9:16)</button><button data-f="post">Publication (4:5)</button></div>
-      <ol><li>Partagez l’image ou téléchargez-la.</li><li>Dans Instagram, collez la légende ; en story, ajoutez aussi le sticker « Mention » <b>@${COMPTE}</b>.</li></ol>
+      <h2>📸 ${t('Partager ma carte')}</h2>
+      <div class="partage-formats"><button data-f="story" class="actif">${t('Story (9:16)')}</button><button data-f="post">${t('Publication (4:5)')}</button></div>
+      <ol><li>${t('Partagez l’image ou téléchargez-la.')}</li><li>${t('Dans Instagram, collez la légende ; en story, ajoutez aussi le sticker « Mention » {compte}.', { compte: `<b>@${COMPTE}</b>` })}</li></ol>
       <div class="partage-legende"></div>
       <div class="partage-boutons">
-        <button class="ok" data-a="partager" hidden>Partager…</button>
-        <button data-a="telecharger">⬇ Télécharger l’image</button>
-        <button data-a="copier">Copier la légende</button>
-        <button data-a="fermer">Fermer</button>
+        <button class="ok" data-a="partager" hidden>${t('Partager…')}</button>
+        <button data-a="telecharger">⬇ ${t('Télécharger l’image')}</button>
+        <button data-a="copier">${t('Copier la légende')}</button>
+        <button data-a="fermer">${t('Fermer')}</button>
       </div>
-      <p class="partage-prive">L’image est fabriquée sur votre appareil et n’est envoyée nulle part : ni à votre enseignant, ni à la plateforme. Vous seul décidez de la publier.</p>
+      <p class="partage-prive">${t('L’image est fabriquée sur votre appareil et n’est envoyée nulle part : ni à votre enseignant, ni à la plateforme. Vous seul décidez de la publier.')}</p>
     </div></div>`;
   document.body.appendChild(fond);
   const $ = q => fond.querySelector(q);
@@ -88,7 +89,7 @@ export function ouvrirPartage(s) {
 }
 
 function copier(texte, bouton) {
-  const fini = () => { if (bouton) { const t = bouton.textContent; bouton.textContent = 'Copié ✓'; setTimeout(() => { bouton.textContent = t; }, 1500); } };
+  const fini = () => { if (bouton) { const t = bouton.textContent; bouton.textContent = t('Copié ✓'); setTimeout(() => { bouton.textContent = t; }, 1500); } };
   if (navigator.clipboard) navigator.clipboard.writeText(texte).then(fini, () => {});
 }
 
@@ -122,7 +123,7 @@ async function image(s, h, [W, H]) {
   const sc = `${s.trouvees} / ${s.total}`; g.fillText(sc, P, y);
   const lsc = g.measureText(sc).width;
   g.font = `600 ${Math.round(bas * .1)}px ${h.police}`; g.fillStyle = h.texte;
-  g.fillText('découvertes', P + lsc + 20, y);
+  g.fillText(t('découvertes'), P + lsc + 20, y);
   y += bas * .2;
   g.font = `500 ${Math.round(bas * .095)}px ${h.police}`;
   g.fillText(s.dims.map(d => `${d.icone} ${d.ok}/${d.total}`).join('    '), P, y);
@@ -132,7 +133,7 @@ async function image(s, h, [W, H]) {
     g.fillStyle = 'rgba(255,255,255,.18)'; arrondi(g, P, y - jh, jl, jh, jh / 2); g.fill();
     if (part > 0) { g.fillStyle = h.accent; arrondi(g, P, y - jh, Math.max(jh, jl * part), jh, jh / 2); g.fill(); }
     y += bas * .11; g.fillStyle = h.texte; g.font = `500 ${Math.round(bas * .075)}px ${h.police}`;
-    g.fillText(`${s.enigme.kits} / ${s.enigme.ecart} ${s.enigme.unite} manquants expliqués`, P, y);
+    g.fillText(t('{n} / {total} {unite} manquants expliqués', { n: s.enigme.kits, total: s.enigme.ecart, unite: s.enigme.unite }), P, y);
   }
   // signature
   g.font = `700 ${Math.round(bas * .085)}px ${h.police}`; g.fillStyle = h.accent; g.textAlign = 'right';

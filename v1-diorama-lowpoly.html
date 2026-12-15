@@ -2,6 +2,9 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script src="i18n-en.js"></script>
+<script src="i18n-es.js"></script>
+<script src="i18n.js"></script>
 <title>Carte · Diorama low-poly</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="commun.css">
@@ -17,9 +20,9 @@
 </head>
 <body>
 <div class="cartouche">
-  <a href="index.html">← Galerie</a>
-  <h1>1 · Diorama low-poly</h1>
-  <p>Facettes plates, couleurs pastel, objets « jouets » posés sur un plateau.<br>
+  <a href="index.html" data-t>← Galerie</a>
+  <h1 data-t>1 · Diorama low-poly</h1>
+  <p data-t>Facettes plates, couleurs pastel, objets « jouets » posés sur un plateau.<br>
   Glisser : se déplacer · clic droit : tourner · molette : zoomer.</p>
 </div>
 <script type="module">
@@ -276,7 +279,7 @@ for (const p of LIEUX) {
   B[p.id](g, p);
   const a = new THREE.Mesh(new THREE.RingGeometry(6.6, 7.3, 40), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .5 }));
   a.rotation.x = -Math.PI / 2; a.position.y = .15; g.add(a); anneaux.push(a);
-  const d = document.createElement('div'); d.className = 'etiquette'; d.textContent = `${p.ic} ${p.nom}`;
+  const d = document.createElement('div'); d.className = 'etiquette'; d.textContent = `${p.ic} ${(window.EL ? EL.t(p.nom) : p.nom)}`;
   const lab = new CSS2DObject(d); lab.position.set(0, p.lh, 0); g.add(lab);
 }
 

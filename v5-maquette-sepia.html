@@ -2,6 +2,9 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script src="i18n-en.js"></script>
+<script src="i18n-es.js"></script>
+<script src="i18n.js"></script>
 <title>Carte · Maquette sépia</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="commun.css">
@@ -21,9 +24,9 @@
 </head>
 <body>
 <div class="cartouche">
-  <a href="index.html">← Galerie</a>
-  <h1>5 · Maquette sépia, dans la brume</h1>
-  <p>Reconstitution d'archive : monochrome chaud, brume qui avale le lointain, structures métalliques en treillis fines comme des gravures, grain de film.<br>
+  <a href="index.html" data-t>← Galerie</a>
+  <h1 data-t>5 · Maquette sépia, dans la brume</h1>
+  <p data-t>Reconstitution d'archive : monochrome chaud, brume qui avale le lointain, structures métalliques en treillis fines comme des gravures, grain de film.<br>
   Glisser : se déplacer · clic droit : tourner · molette : zoomer.</p>
 </div>
 <script type="module">
@@ -169,7 +172,7 @@ const L = [
 ];
 for (const p of L) {
   const g = new THREE.Group(); g.position.set(p.x, 0, p.z); scene.add(g); p.b(g);
-  const d = document.createElement('div'); d.className = 'etiquette archive'; d.textContent = p.nom;
+  const d = document.createElement('div'); d.className = 'etiquette archive'; d.textContent = (window.EL ? EL.t(p.nom) : p.nom);
   const lab = new CSS2DObject(d); lab.position.set(0, p.lh, 0); g.add(lab);
 }
 // pont en treillis

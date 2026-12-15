@@ -2,6 +2,9 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script src="i18n-en.js"></script>
+<script src="i18n-es.js"></script>
+<script src="i18n.js"></script>
 <title>Carte · Archipel toon</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="commun.css">
@@ -17,9 +20,9 @@
 </head>
 <body>
 <div class="cartouche">
-  <a href="index.html">← Galerie</a>
-  <h1>2 · Archipel « toon »</h1>
-  <p>Rendu en aplats à trois tons (<i>toon shading</i>), eau stylisée animée avec écume, une île par acteur, un bateau qui fait la tournée.<br>
+  <a href="index.html" data-t>← Galerie</a>
+  <h1 data-t>2 · Archipel « toon »</h1>
+  <p data-t>Rendu en aplats à trois tons (<i>toon shading</i>), eau stylisée animée avec écume, une île par acteur, un bateau qui fait la tournée.<br>
   Glisser : se déplacer · clic droit : tourner · molette : zoomer.</p>
 </div>
 <script type="module">
@@ -163,7 +166,7 @@ for (const I of ILES) {
   }
   if (I.id) {
     const bg = new THREE.Group(); bg.position.y = -.3; g.add(bg); BAT[I.id](bg, y);
-    const d = document.createElement('div'); d.className = 'etiquette'; d.textContent = `${I.ic} ${I.nom}`;
+    const d = document.createElement('div'); d.className = 'etiquette'; d.textContent = `${I.ic} ${(window.EL ? EL.t(I.nom) : I.nom)}`;
     const lab = new CSS2DObject(d); lab.position.set(0, y + (I.id === 'campus' ? 11 : 8.5), 0); g.add(lab);
   }
   const nP = I.id ? Math.round(I.r / 3.5) : 1 + Math.round(Math.random());

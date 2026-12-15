@@ -4,7 +4,8 @@
 // choisis par le formateur (scorm-data.js) et le dialogue avec la plateforme (scorm-runtime.js).
 // Chargé à la demande : import('./scorm.js').then(m => m.ouvrirExportScorm('exploration-neon.html')).
 
-const SITE_PUBLIC = 'https://edu-fpar.github.io/explorer-lab/';
+const t = (s, v) => window.EL ? window.EL.t(s, v) : (v ? s.replace(/\{(\w+)\}/g, (m, k) => v[k]) : s);
+const SITE_PUBLIC = 'https://labs.fxparlant.net/explorer-lab/';
 const CARTES = {
   'exploration-diorama.html': 'Diorama',
   'exploration-neon.html': 'Ville néon',
@@ -12,6 +13,7 @@ const CARTES = {
 };
 const FICHIERS = [
   'commun.css', 'exploration.css', 'exploration.js', 'decouvertes.js', 'contenu.js', 'graphiques.js', 'partage.js', 'scorm-runtime.js',
+  'i18n.js', 'i18n-en.js', 'i18n-es.js', 'contenus/humanitaire-en.md', 'contenus/humanitaire-es.md',
   'vendor/three/LICENSE', 'vendor/three/VERSION.txt', 'vendor/three/build/three.module.js',
   ...['controls/MapControls.js', 'controls/OrbitControls.js', 'renderers/CSS2DRenderer.js',
     'postprocessing/EffectComposer.js', 'postprocessing/Pass.js', 'postprocessing/MaskPass.js', 'postprocessing/ShaderPass.js',
@@ -129,7 +131,7 @@ async function lire(chemin, binaire) {
       if (r.ok) return binaire ? new Uint8Array(await r.arrayBuffer()) : await r.text();
     } catch (e) { /* base suivante */ }
   }
-  throw new Error('Fichier introuvable : ' + chemin);
+  throw new Error(t('Fichier introuvable : {f}', { f: chemin }));
 }
 
 /** o : { page, titre, version ('1.2' | '2004'), fin ('toutes' | 'enigme' | 'moitie'), note (bool) } → Blob du paquet */
@@ -140,8 +142,10 @@ export async function paquetScorm(o) {
     .replace(/\s*<a href="humanitaire\.html">[^<]*<\/a>/, '')
     .replace(/\s*<a class="lien-scorm"[^>]*>[^<]*<\/a>/, '')
     .replace(/\s*<a class="lien-contenus"[^>]*>[^<]*<\/a>/, '')
-    .replace('<script type="importmap">', '<script src="scorm-data.js"></script>\n<script src="scorm-runtime.js"></script>\n<script type="importmap">');
-  const reglages = { carte: o.page, titre: o.titre, scorm: o.version === '2004' ? '2004' : '1.2', fin: o.fin, note: !!o.note };
+    // réglages en tout premier (la langue du paquet est lue par i18n.js), dialogue avec la plateforme avant le moteur
+    .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<script src="scorm-data.js"></script>')
+    .replace('<script type="importmap">', '<script src="scorm-runtime.js"></script>\n<script type="importmap">');
+  const reglages = { carte: o.page, titre: o.titre, scorm: o.version === '2004' ? '2004' : '1.2', fin: o.fin, note: !!o.note, lang: (window.EL && window.EL.lang) || 'fr' };
   const perso = contenuPerso();
   if (perso) reglages.contenu = perso.md;
   const fichiers = [{ name: 'index.html', data: html }];
@@ -173,18 +177,18 @@ export function ouvrirExportScorm(page) {
   const perso = contenuPerso(), C = perso ? perso.contenu : CONTENU, n = C.decouvertes.length, E = C.enigme;
   const fond = document.createElement('div');
   fond.className = 'scorm-fond';
-  fond.innerHTML = `<div class="scorm-boite" role="dialog" aria-label="Exporter en SCORM">
-    <h2>📦 Exporter cette carte en SCORM</h2>
-    <p>Un fichier .zip à déposer dans Moodle (activité « Paquetage SCORM ») ou dans une autre plateforme. Il contient la carte et ses ${n} découvertes${perso ? ` (vos contenus : « ${xml(C.titre)} »)` : ''} ; la plateforme garde la progression de chaque élève d’une séance à l’autre.</p>
-    <label>Titre<input type="text" id="sc-titre" value="${xml('Explorer-lab · ' + C.titre + ' (' + (CARTES[page] || 'carte') + ')')}"></label>
-    <label>Version<select id="sc-version"><option value="1.2">SCORM 1.2 (recommandé, Moodle)</option><option value="2004">SCORM 2004 4ᵉ édition</option></select></label>
-    <label>Activité terminée quand l’élève a…<select id="sc-fin">
-      <option value="toutes">trouvé les ${n} découvertes</option>
-      ${E ? `<option value="enigme">résolu l’énigme (les ${E.ecart} ${xml(E.unite)} expliqués)</option>` : ''}
-      <option value="moitie">trouvé la moitié des découvertes (${Math.ceil(n / 2)})</option></select></label>
-    <label class="case"><input type="checkbox" id="sc-note"> <span>Envoyer une note : la part des découvertes trouvées, sur 100</span></label>
+  fond.innerHTML = `<div class="scorm-boite" role="dialog" aria-label="${t('Exporter en SCORM')}">
+    <h2>📦 ${t('Exporter cette carte en SCORM')}</h2>
+    <p>${t('Un fichier .zip à déposer dans Moodle (activité « Paquetage SCORM ») ou dans une autre plateforme. Il contient la carte et ses {n} découvertes{perso} ; la plateforme garde la progression de chaque élève d’une séance à l’autre.', { n, perso: perso ? t(' (vos contenus : « {titre} »)', { titre: xml(C.titre) }) : '' })}</p>
+    <label>${t('Titre')}<input type="text" id="sc-titre" value="${xml('Explorer-lab · ' + (perso ? C.titre : t(C.titre)) + ' (' + t(CARTES[page] || 'Carte') + ')')}"></label>
+    <label>${t('Version')}<select id="sc-version"><option value="1.2">${t('SCORM 1.2 (recommandé, Moodle)')}</option><option value="2004">${t('SCORM 2004 4ᵉ édition')}</option></select></label>
+    <label>${t('Activité terminée quand l’élève a…')}<select id="sc-fin">
+      <option value="toutes">${t('trouvé les {n} découvertes', { n })}</option>
+      ${E ? `<option value="enigme">${t('résolu l’énigme (les {n} {unite} expliqués)', { n: E.ecart, unite: xml(perso ? E.unite : t(E.unite)) })}</option>` : ''}
+      <option value="moitie">${t('trouvé la moitié des découvertes ({n})', { n: Math.ceil(n / 2) })}</option></select></label>
+    <label class="case"><input type="checkbox" id="sc-note"> <span>${t('Envoyer une note : la part des découvertes trouvées, sur 100')}</span></label>
     <div class="scorm-erreur" hidden></div>
-    <div class="scorm-boutons"><button data-a="annuler">Annuler</button><button class="ok" data-a="ok">⬇ Télécharger le paquet</button></div>
+    <div class="scorm-boutons"><button data-a="annuler">${t('Annuler')}</button><button class="ok" data-a="ok">⬇ ${t('Télécharger le paquet')}</button></div>
   </div>`;
   document.body.appendChild(fond);
   const fermer = () => { fond.remove(); document.removeEventListener('keydown', echap); };
@@ -195,7 +199,7 @@ export function ouvrirExportScorm(page) {
   const ok = fond.querySelector('[data-a=ok]');
   ok.onclick = async () => {
     const titre = fond.querySelector('#sc-titre').value.trim() || 'Explorer-lab';
-    ok.disabled = true; ok.textContent = 'Préparation…';
+    ok.disabled = true; ok.textContent = t('Préparation…');
     try {
       const blob = await paquetScorm({ page, titre, version: fond.querySelector('#sc-version').value,
         fin: fond.querySelector('#sc-fin').value, note: fond.querySelector('#sc-note').checked });
@@ -206,7 +210,7 @@ export function ouvrirExportScorm(page) {
       fermer();
     } catch (e) {
       const err = fond.querySelector('.scorm-erreur'); err.hidden = false; err.textContent = e.message;
-      ok.disabled = false; ok.textContent = '⬇ Télécharger le paquet';
+      ok.disabled = false; ok.textContent = '⬇ ' + t('Télécharger le paquet');
     }
   };
 }

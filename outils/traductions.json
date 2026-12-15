@@ -1,0 +1,842 @@
+{
+ "← Galerie humanitaire": {
+  "en": "← Humanitarian gallery",
+  "es": "← Galería humanitaria"
+ },
+ "✎ Contenus": {
+  "en": "✎ Content",
+  "es": "✎ Contenidos"
+ },
+ "📦 SCORM": {
+  "en": "📦 SCORM",
+  "es": "📦 SCORM"
+ },
+ "Exploration · prototype": {
+  "en": "Exploration · prototype",
+  "es": "Exploración · prototipo"
+ },
+ "Les points lumineux mènent aux découvertes ; certains n’apparaissent que de près.<br> Glisser : se déplacer · clic droit : tourner · molette : zoomer.": {
+  "en": "Glowing dots lead to discoveries; some only appear up close.<br> Drag: move · right-click: rotate · wheel: zoom.",
+  "es": "Los puntos luminosos llevan a los descubrimientos; algunos solo aparecen de cerca.<br> Arrastrar: moverse · clic derecho: girar · rueda: zoom."
+ },
+ "Mettre vos propres contenus dans cette carte": {
+  "en": "Put your own content into this map",
+  "es": "Pon tus propios contenidos en este mapa"
+ },
+ "Exporter cette carte en paquet SCORM (Moodle, LMS)": {
+  "en": "Export this map as a SCORM package (Moodle, LMS)",
+  "es": "Exportar este mapa como paquete SCORM (Moodle, LMS)"
+ },
+ "Exploration · Diorama low-poly": {
+  "en": "Exploration · Low-poly diorama",
+  "es": "Exploración · Diorama low-poly"
+ },
+ "Campus": {
+  "en": "Campus",
+  "es": "Campus"
+ },
+ "Commerces & pharmacie": {
+  "en": "Shops & pharmacy",
+  "es": "Comercios y farmacia"
+ },
+ "Mairie": {
+  "en": "Town hall",
+  "es": "Ayuntamiento"
+ },
+ "Local de tri (asso)": {
+  "en": "Sorting room (charity)",
+  "es": "Centro de clasificación"
+ },
+ "Transporteur": {
+  "en": "Haulier",
+  "es": "Transportista"
+ },
+ "Port de départ": {
+  "en": "Departure port",
+  "es": "Puerto de salida"
+ },
+ "Douane": {
+  "en": "Customs",
+  "es": "Aduana"
+ },
+ "École partenaire": {
+  "en": "Partner school",
+  "es": "Escuela asociada"
+ },
+ "Siège de l’asso": {
+  "en": "Charity HQ",
+  "es": "Sede de la asociación"
+ },
+ "Plateforme de dons": {
+  "en": "Donation platform",
+  "es": "Plataforma de donaciones"
+ },
+ "Familles": {
+  "en": "Families",
+  "es": "Familias"
+ },
+ "Marché local": {
+  "en": "Local market",
+  "es": "Mercado local"
+ },
+ "Exploration · ville néon": {
+  "en": "Exploration · neon city",
+  "es": "Exploración · ciudad neón"
+ },
+ "Exploration · Ville néon": {
+  "en": "Exploration · Neon city",
+  "es": "Exploración · Ciudad neón"
+ },
+ "Exploration · maquette sépia": {
+  "en": "Exploration · sepia model",
+  "es": "Exploración · maqueta sepia"
+ },
+ "Exploration · Maquette sépia": {
+  "en": "Exploration · Sepia model",
+  "es": "Exploración · Maqueta sepia"
+ },
+ "← Galerie des ambiances (projet démo)": {
+  "en": "← Gallery of styles (demo project)",
+  "es": "← Galería de ambientes (proyecto de demostración)"
+ },
+ "Excel pour l’humanitaire · cartes à explorer": {
+  "en": "Excel for humanitarian work · maps to explore",
+  "es": "Excel para la acción humanitaria · mapas para explorar"
+ },
+ "Une collecte étudiante de kits d’hygiène et de fournitures scolaires, du campus jusqu’aux familles. Sur chaque carte, 12 lieux et 36 découvertes : la <b>motivation</b> de chaque acteur, les <b>risques</b> et les <b>données</b> que le siège doit suivre. Le bouton « i » de chaque découverte montre le travail Excel : tableau, formule, graphique.": {
+  "en": "A student collection of hygiene kits and school supplies, from the campus to the families. On each map, 12 places and 36 discoveries: the <b>motivation</b> of each player, the <b>risks</b> and the <b>data</b> the head office must track. The “i” button on each discovery shows the Excel work: table, formula, chart.",
+  "es": "Una colecta estudiantil de kits de higiene y material escolar, del campus a las familias. En cada mapa, 12 lugares y 36 descubrimientos: la <b>motivación</b> de cada actor, los <b>riesgos</b> y los <b>datos</b> que la sede debe seguir. El botón «i» de cada descubrimiento muestra el trabajo en Excel: tabla, fórmula, gráfico."
+ },
+ "Diorama low-poly": {
+  "en": "Low-poly diorama",
+  "es": "Diorama low-poly"
+ },
+ "Deux îles pastel, facettes visibles, objets comme des jouets. La plus douce des trois.": {
+  "en": "Two pastel islands, visible facets, toy-like objects. The gentlest of the three.",
+  "es": "Dos islas pastel, facetas visibles, objetos como juguetes. La más suave de las tres."
+ },
+ "Explorer": {
+  "en": "Explore",
+  "es": "Explorar"
+ },
+ "Ville néon": {
+  "en": "Neon city",
+  "es": "Ciudad neón"
+ },
+ "La même chaîne dans une ville synthwave de nuit : grille lumineuse, arêtes néon, indices cachés en fil lumineux.": {
+  "en": "The same chain in a synthwave city at night: glowing grid, neon edges, clues hidden in glowing wire.",
+  "es": "La misma cadena en una ciudad synthwave de noche: cuadrícula luminosa, aristas de neón, pistas escondidas en hilo luminoso."
+ },
+ "Maquette sépia": {
+  "en": "Sepia model",
+  "es": "Maqueta sepia"
+ },
+ "Une reconstitution d’archive dans la brume, en plus grand : les lieux sont plus espacés, le fleuve sépare le départ de l’arrivée.": {
+  "en": "An archive-style reconstruction in the mist, on a larger scale: the places are further apart, and the river separates departure from arrival.",
+  "es": "Una reconstrucción de archivo en la bruma, más grande: los lugares están más separados y el río separa la salida de la llegada."
+ },
+ "Un interlocuteur, un travail Excel": {
+  "en": "One player, one Excel task",
+  "es": "Un interlocutor, un trabajo en Excel"
+ },
+ "Travail Excel": {
+  "en": "Excel task",
+  "es": "Trabajo en Excel"
+ },
+ "Lieux": {
+  "en": "Places",
+  "es": "Lugares"
+ },
+ "Calculs simples (somme, moyenne, max, écart entre deux dates)": {
+  "en": "Simple calculations (sum, average, max, gap between two dates)",
+  "es": "Cálculos sencillos (suma, promedio, máximo, diferencia entre dos fechas)"
+ },
+ "campus, douane, port": {
+  "en": "campus, customs, port",
+  "es": "campus, aduana, puerto"
+ },
+ "TCD : % du total général": {
+  "en": "PivotTable: % of grand total",
+  "es": "Tabla dinámica: % del total general"
+ },
+ "commerces": {
+  "en": "shops",
+  "es": "comercios"
+ },
+ "TCD : évolution en % par rapport à l’année précédente": {
+  "en": "PivotTable: % change from the previous year",
+  "es": "Tabla dinámica: evolución en % respecto al año anterior"
+ },
+ "mairie": {
+  "en": "town hall",
+  "es": "ayuntamiento"
+ },
+ "TCD : % des colonnes": {
+  "en": "PivotTable: % of column total",
+  "es": "Tabla dinámica: % del total de columnas"
+ },
+ "local de tri": {
+  "en": "sorting room",
+  "es": "centro de clasificación"
+ },
+ "TCD : % des lignes": {
+  "en": "PivotTable: % of row total",
+  "es": "Tabla dinámica: % del total de filas"
+ },
+ "familles": {
+  "en": "families",
+  "es": "familias"
+ },
+ "TCD par tranches": {
+  "en": "PivotTable grouped into bands",
+  "es": "Tabla dinámica por tramos"
+ },
+ "transporteur": {
+  "en": "haulier",
+  "es": "transportista"
+ },
+ "RECHERCHEX exacte (rapprocher deux fichiers)": {
+  "en": "Exact XLOOKUP (matching two files)",
+  "es": "BUSCARX exacta (cruzar dos archivos)"
+ },
+ "plateforme de dons, port, école partenaire": {
+  "en": "donation platform, port, partner school",
+  "es": "plataforma de donaciones, puerto, escuela asociada"
+ },
+ "Comparer deux scénarios de coût": {
+  "en": "Comparing two cost scenarios",
+  "es": "Comparar dos escenarios de coste"
+ },
+ "marché local": {
+  "en": "local market",
+  "es": "mercado local"
+ },
+ "Choisir les graphiques du tableau de bord": {
+  "en": "Choosing the dashboard charts",
+  "es": "Elegir los gráficos del cuadro de mando"
+ },
+ "siège de l’association": {
+  "en": "charity head office",
+  "es": "sede de la asociación"
+ },
+ "✎ Vos propres contenus": {
+  "en": "✎ Your own content",
+  "es": "✎ Tus propios contenidos"
+ },
+ "Lieux, bulles, explications et ce que compte le compteur se changent avec un fichier texte. Demandez-le à une IA en joignant votre cours, avec ce message :": {
+  "en": "Places, bubbles, explanations and what the counter counts can all be changed with a text file. Ask an AI for it, attaching your course, with this message:",
+  "es": "Los lugares, las burbujas, las explicaciones y lo que cuenta el contador se cambian con un archivo de texto. Pídeselo a una IA adjuntando tu curso, con este mensaje:"
+ },
+ "Puis ouvrez la carte, lien <b>✎ Contenus</b> en haut : collez le fichier obtenu. <a href=\"skill/explorer-lab-contenus/references/format.md\" data-t>Le format</a> · <a href=\"skill/explorer-lab-contenus/exemples/court-fr.md\" data-t>un exemple court</a>": {
+  "en": "Then open the map, <b>✎ Content</b> link at the top, and paste the file you got. <a href=\"skill/explorer-lab-contenus/references/format.md\" data-t>The format</a> (in French) · <a href=\"skill/explorer-lab-contenus/exemples/court-fr.md\" data-t>a short example</a>",
+  "es": "Luego abre el mapa, enlace <b>✎ Contenidos</b> arriba, y pega el archivo obtenido. <a href=\"skill/explorer-lab-contenus/references/format.md\" data-t>El formato</a> (en francés) · <a href=\"skill/explorer-lab-contenus/exemples/court-fr.md\" data-t>un ejemplo corto</a>"
+ },
+ "Carte": {
+  "en": "Map",
+  "es": "Mapa"
+ },
+ "Explorer-lab · Excel pour l'humanitaire": {
+  "en": "Explorer-lab · Excel for humanitarian work",
+  "es": "Explorer-lab · Excel para la acción humanitaria"
+ },
+ "Explorer-lab · huit ambiances pour une carte à explorer": {
+  "en": "Explorer-lab · eight styles for a map to explore",
+  "es": "Explorer-lab · ocho ambientes para un mapa que explorar"
+ },
+ "Des étudiants collectent des kits d'hygiène et de fournitures scolaires pour une école à l'étranger. Le trajet de ces kits, du campus à l'école partenaire, en passant par les commerces, la mairie, le local de tri, le transporteur, le port et la douane, est dessiné ici de huit façons différentes, en 3D ou en 2D.": {
+  "en": "Students collect hygiene kits and school supplies for a school abroad. The journey of these kits, from the campus to the partner school, by way of the shops, the town hall, the sorting room, the haulier, the port and customs, is drawn here in eight different ways, in 3D or 2D.",
+  "es": "Unos estudiantes recogen kits de higiene y material escolar para una escuela en el extranjero. El recorrido de estos kits, del campus a la escuela asociada, pasando por los comercios, el ayuntamiento, el centro de clasificación, el transportista, el puerto y la aduana, está dibujado aquí de ocho maneras distintas, en 3D o en 2D."
+ },
+ "Cliquez sur une vignette pour l'ouvrir en grand : on survole la carte ou on la fait défiler. Sous chaque vignette, des mots-clés décrivent le style, utiles pour le retrouver ou le demander à une IA.": {
+  "en": "Click a thumbnail to open it full size: you fly over the map or scroll through it. Under each thumbnail, keywords describe the style, handy for finding it again or asking an AI for it.",
+  "es": "Haz clic en una miniatura para abrirla en grande: se sobrevuela el mapa o se hace desfilar. Debajo de cada miniatura, unas palabras clave describen el estilo, útiles para encontrarlo o pedírselo a una IA."
+ },
+ "🔎 Galerie « humanitaire » : les cartes à explorer (36 découvertes)": {
+  "en": "🔎 “Humanitarian” gallery: the maps to explore (36 discoveries)",
+  "es": "🔎 Galería «humanitaria»: los mapas para explorar (36 descubrimientos)"
+ },
+ "Cartes 3D : on survole, on fait pivoter": {
+  "en": "3D maps: fly over and rotate",
+  "es": "Mapas 3D: se sobrevuelan y se hacen girar"
+ },
+ "Glisser pour se déplacer, clic droit pour tourner, molette pour zoomer.": {
+  "en": "Drag to move, right-click to rotate, wheel to zoom.",
+  "es": "Arrastra para moverte, clic derecho para girar, rueda para hacer zoom."
+ },
+ "1 · Diorama low-poly": {
+  "en": "1 · Low-poly diorama",
+  "es": "1 · Diorama low-poly"
+ },
+ "Un plateau 3D aux facettes visibles, couleurs pastel, arbres et maisons comme des jouets, nuages qui portent leur ombre. Vue survolée, on tourne autour.": {
+  "en": "A 3D board with visible facets, pastel colours, toy-like trees and houses, clouds casting their shadows. Seen from above, you can turn around it.",
+  "es": "Un tablero 3D de facetas visibles, colores pastel, árboles y casas como juguetes, nubes que proyectan su sombra. Vista aérea, se gira alrededor."
+ },
+ "Mots-clés :": {
+  "en": "Keywords:",
+  "es": "Palabras clave:"
+ },
+ "Ouvrir en grand": {
+  "en": "Open full size",
+  "es": "Abrir en grande"
+ },
+ "2 · Archipel « toon »": {
+  "en": "2 · “Toon” archipelago",
+  "es": "2 · Archipiélago «toon»"
+ },
+ "Une 3D lisse, ombrée en trois tons francs, eau turquoise stylisée avec écume et vaguelettes animées. Chaque acteur est une île, un bateau fait la tournée.": {
+  "en": "Smooth 3D shaded in three flat tones, stylised turquoise water with foam and animated ripples. Each player is an island; a boat makes the rounds.",
+  "es": "Un 3D liso, sombreado en tres tonos francos, agua turquesa estilizada con espuma y ondas animadas. Cada actor es una isla; un barco hace la ronda."
+ },
+ "3 · Maquette sépia, dans la brume": {
+  "en": "3 · Sepia model, in the mist",
+  "es": "3 · Maqueta sepia, en la bruma"
+ },
+ "Une maquette façon photo d'archive : monochrome chaud, ciel et sol presque blancs, brume qui efface le lointain, structures métalliques en treillis, rangées d'arbres, grain de film. Chaque acteur est un pavillon d'exposition ; un fleuve sépare le départ de l'arrivée.": {
+  "en": "A model like an archive photo: warm monochrome, almost white sky and ground, mist that blurs the distance, wrought-iron lattice structures, rows of trees, film grain. Each player is an exhibition pavilion; a river separates departure from arrival.",
+  "es": "Una maqueta como una foto de archivo: monocromo cálido, cielo y suelo casi blancos, bruma que borra la lejanía, estructuras metálicas en celosía, hileras de árboles, grano de película. Cada actor es un pabellón de exposición; un río separa la salida de la llegada."
+ },
+ "4 · Ville néon (synthwave)": {
+  "en": "4 · Neon city (synthwave)",
+  "es": "4 · Ciudad neón (synthwave)"
+ },
+ "Survol 3D de nuit : sol en grille lumineuse, soleil rayé à l'horizon, montagnes en fil de fer, arêtes des immeubles en néon avec halo, faisceaux sur les lieux, voitures volantes.": {
+  "en": "A 3D night flyover: glowing grid floor, striped sun on the horizon, wireframe mountains, neon building edges with a glow, beams over the places, flying cars.",
+  "es": "Sobrevuelo 3D de noche: suelo en cuadrícula luminosa, sol a rayas en el horizonte, montañas de alambre, aristas de edificios en neón con halo, haces de luz sobre los lugares, coches voladores."
+ },
+ "Cartes 2D : défilement et plans": {
+  "en": "2D maps: scrolling and plans",
+  "es": "Mapas 2D: desplazamiento y planos"
+ },
+ "Le monde défile de gauche à droite, ou la carte est vue de dessus et réagit à la souris.": {
+  "en": "The world scrolls from left to right, or the map is seen from above and reacts to the mouse.",
+  "es": "El mundo desfila de izquierda a derecha, o el mapa se ve desde arriba y reacciona al ratón."
+ },
+ "5 · Cartoon à contours, en défilement": {
+  "en": "5 · Outlined cartoon, scrolling",
+  "es": "5 · Dibujo animado con contornos, en desplazamiento"
+ },
+ "Dessin 2D vectoriel, traits noirs épais, aplats et ombres nettes, plans en parallaxe. Le monde défile de gauche à droite et un carton suit le trajet des kits.": {
+  "en": "2D vector drawing, thick black lines, flat colours and crisp shadows, parallax layers. The world scrolls from left to right and a box follows the kits’ journey.",
+  "es": "Dibujo vectorial 2D, trazos negros gruesos, colores planos y sombras nítidas, planos en paralaje. El mundo desfila de izquierda a derecha y una caja sigue el recorrido de los kits."
+ },
+ "6 · Papier découpé, en couches": {
+  "en": "6 · Cut paper, in layers",
+  "es": "6 · Papel recortado, en capas"
+ },
+ "Une carte 2D vue de dessus : chaque niveau de relief est une feuille de papier découpée avec son ombre portée. Les couches bougent avec la souris, ce qui donne du relief sans 3D.": {
+  "en": "A 2D map seen from above: each relief level is a sheet of cut paper with its drop shadow. The layers move with the mouse, which gives relief without 3D.",
+  "es": "Un mapa 2D visto desde arriba: cada nivel de relieve es una hoja de papel recortada con su sombra. Las capas se mueven con el ratón, lo que da relieve sin 3D."
+ },
+ "7 · Néon pixel art": {
+  "en": "7 · Neon pixel art",
+  "es": "7 · Neón pixel art"
+ },
+ "Un jeu rétro en pixel art : petite résolution agrandie, dégradés tramés, ville et enseignes en néon, lignes d'écran cathodique. La ville défile jusqu'aux palmiers de l'arrivée.": {
+  "en": "A retro pixel-art game: small resolution scaled up, dithered gradients, city and signs in neon, CRT scan lines. The city scrolls all the way to the palm trees at the end.",
+  "es": "Un juego retro en pixel art: baja resolución ampliada, degradados tramados, ciudad y letreros de neón, líneas de pantalla catódica. La ciudad desfila hasta las palmeras de la llegada."
+ },
+ "8 · BD néon, vue isométrique": {
+  "en": "8 · Neon comic, isometric view",
+  "es": "8 · Cómic neón, vista isométrica"
+ },
+ "Une couverture de bande dessinée : encrage noir épais, trame de points dans les ombres, néons sous la pluie, récitatifs jaunes. La ville est vue en isométrie, comme un plan qu'on parcourt.": {
+  "en": "A comic-book cover: thick black inking, halftone dots in the shadows, neon in the rain, yellow caption boxes. The city is seen in isometric view, like a plan you walk through.",
+  "es": "Una portada de cómic: entintado negro grueso, trama de puntos en las sombras, neones bajo la lluvia, cartelas amarillas. La ciudad se ve en isometría, como un plano que se recorre."
+ },
+ "Explorer-lab · Huit ambiances de carte": {
+  "en": "Explorer-lab · Eight map styles",
+  "es": "Explorer-lab · Ocho ambientes de mapa"
+ },
+ "← Galerie": {
+  "en": "← Gallery",
+  "es": "← Galería"
+ },
+ "Facettes plates, couleurs pastel, objets « jouets » posés sur un plateau.<br> Glisser : se déplacer · clic droit : tourner · molette : zoomer.": {
+  "en": "Flat facets, pastel colours, “toy” objects set on a board.<br> Drag: move · right-click: rotate · wheel: zoom.",
+  "es": "Facetas planas, colores pastel, objetos «juguete» sobre un tablero.<br> Arrastrar: moverse · clic derecho: girar · rueda: zoom."
+ },
+ "Carte · Diorama low-poly": {
+  "en": "Map · Low-poly diorama",
+  "es": "Mapa · Diorama low-poly"
+ },
+ "Rendu en aplats à trois tons (<i>toon shading</i>), eau stylisée animée avec écume, une île par acteur, un bateau qui fait la tournée.<br> Glisser : se déplacer · clic droit : tourner · molette : zoomer.": {
+  "en": "Rendered in three flat tones (<i>toon shading</i>), animated stylised water with foam, one island per player, a boat making the rounds.<br> Drag: move · right-click: rotate · wheel: zoom.",
+  "es": "Render en tres tonos planos (<i>toon shading</i>), agua estilizada animada con espuma, una isla por actor, un barco que hace la ronda.<br> Arrastrar: moverse · clic derecho: girar · rueda: zoom."
+ },
+ "Carte · Archipel toon": {
+  "en": "Map · Toon archipelago",
+  "es": "Mapa · Archipiélago toon"
+ },
+ "3 · Cartoon à contours, en défilement": {
+  "en": "3 · Outlined cartoon, scrolling",
+  "es": "3 · Dibujo animado con contornos, en desplazamiento"
+ },
+ "2D vectorielle : traits épais, aplats et ombres franches (<i>cel shading</i>), plans en parallaxe. Le monde défile, du campus enneigé à l'école partenaire au soleil.<br> Molette, glisser ou flèches : avancer / reculer.": {
+  "en": "2D vector: thick lines, flat colours and hard shadows (<i>cel shading</i>), parallax layers. The world scrolls from the snowy campus to the sunny partner school.<br> Wheel, drag or arrow keys: forward / back.",
+  "es": "Vectorial 2D: trazos gruesos, colores planos y sombras marcadas (<i>cel shading</i>), planos en paralaje. El mundo desfila del campus nevado a la escuela asociada bajo el sol.<br> Rueda, arrastrar o flechas: avanzar / retroceder."
+ },
+ "Carte · Cartoon à contours": {
+  "en": "Map · Outlined cartoon",
+  "es": "Mapa · Dibujo animado con contornos"
+ },
+ "🎓 Campus": {
+  "en": "🎓 Campus",
+  "es": "🎓 Campus"
+ },
+ "🛒 Commerces & pharmacie": {
+  "en": "🛒 Shops & pharmacy",
+  "es": "🛒 Comercios y farmacia"
+ },
+ "🏛️ Mairie": {
+  "en": "🏛️ Town hall",
+  "es": "🏛️ Ayuntamiento"
+ },
+ "📦 Local de tri (asso)": {
+  "en": "📦 Sorting room (charity)",
+  "es": "📦 Centro de clasificación"
+ },
+ "🚚 Transporteur": {
+  "en": "🚚 Haulier",
+  "es": "🚚 Transportista"
+ },
+ "⚓ Port de départ": {
+  "en": "⚓ Departure port",
+  "es": "⚓ Puerto de salida"
+ },
+ "🚢 Traversée": {
+  "en": "🚢 Crossing",
+  "es": "🚢 Travesía"
+ },
+ "🛂 Douane": {
+  "en": "🛂 Customs",
+  "es": "🛂 Aduana"
+ },
+ "🏫 École partenaire": {
+  "en": "🏫 Partner school",
+  "es": "🏫 Escuela asociada"
+ },
+ "KITS SOLIDAIRES": {
+  "en": "CHARITY KITS",
+  "es": "KITS SOLIDARIOS"
+ },
+ "⏸ Pause": {
+  "en": "⏸ Pause",
+  "es": "⏸ Pausa"
+ },
+ "▶ Avancer": {
+  "en": "▶ Play",
+  "es": "▶ Avanzar"
+ },
+ "4 · Papier découpé, en couches": {
+  "en": "4 · Cut paper, in layers",
+  "es": "4 · Papel recortado, en capas"
+ },
+ "Carte vue d'en haut : chaque courbe de niveau est une feuille de papier découpée, posée sur la précédente avec son ombre. La souris fait bouger les couches (relief).<br> Glisser : se déplacer · molette : zoomer.": {
+  "en": "A map seen from above: each contour line is a sheet of cut paper, laid on the previous one with its shadow. The mouse moves the layers (relief).<br> Drag: move · wheel: zoom.",
+  "es": "Mapa visto desde arriba: cada curva de nivel es una hoja de papel recortada, colocada sobre la anterior con su sombra. El ratón mueve las capas (relieve).<br> Arrastrar: moverse · rueda: zoom."
+ },
+ "Carte · Papier découpé": {
+  "en": "Map · Cut paper",
+  "es": "Mapa · Papel recortado"
+ },
+ "5 · Maquette sépia, dans la brume": {
+  "en": "5 · Sepia model, in the mist",
+  "es": "5 · Maqueta sepia, en la bruma"
+ },
+ "Reconstitution d'archive : monochrome chaud, brume qui avale le lointain, structures métalliques en treillis fines comme des gravures, grain de film.<br> Glisser : se déplacer · clic droit : tourner · molette : zoomer.": {
+  "en": "Archive reconstruction: warm monochrome, mist that swallows the distance, metal lattice structures as fine as engravings, film grain.<br> Drag: move · right-click: rotate · wheel: zoom.",
+  "es": "Reconstrucción de archivo: monocromo cálido, bruma que se traga la lejanía, estructuras metálicas en celosía finas como grabados, grano de película.<br> Arrastrar: moverse · clic derecho: girar · rueda: zoom."
+ },
+ "Carte · Maquette sépia": {
+  "en": "Map · Sepia model",
+  "es": "Mapa · Maqueta sepia"
+ },
+ "6 · Ville néon (synthwave)": {
+  "en": "6 · Neon city (synthwave)",
+  "es": "6 · Ciudad neón (synthwave)"
+ },
+ "Nuit violette, sol en grille lumineuse, soleil rayé à l'horizon, arêtes des immeubles en néon avec halo (<i>bloom</i>), voitures volantes.<br> Glisser : se déplacer · clic droit : tourner · molette : zoomer.": {
+  "en": "Violet night, glowing grid floor, striped sun on the horizon, neon building edges with a glow (<i>bloom</i>), flying cars.<br> Drag: move · right-click: rotate · wheel: zoom.",
+  "es": "Noche violeta, suelo en cuadrícula luminosa, sol a rayas en el horizonte, aristas de edificios en neón con halo (<i>bloom</i>), coches voladores.<br> Arrastrar: moverse · clic derecho: girar · rueda: zoom."
+ },
+ "Carte · Ville néon": {
+  "en": "Map · Neon city",
+  "es": "Mapa · Ciudad neón"
+ },
+ "Petite résolution agrandie (pixels visibles), dégradés tramés, soleil rayé, ville en néon, lignes d'écran cathodique. Défilement façon jeu rétro, jusqu'aux palmiers de l'école partenaire.<br> Molette, glisser ou flèches : avancer / reculer.": {
+  "en": "Small resolution scaled up (visible pixels), dithered gradients, striped sun, neon city, CRT scan lines. Retro-game scrolling, all the way to the partner school’s palm trees.<br> Wheel, drag or arrow keys: forward / back.",
+  "es": "Baja resolución ampliada (píxeles visibles), degradados tramados, sol a rayas, ciudad de neón, líneas de pantalla catódica. Desplazamiento de juego retro, hasta las palmeras de la escuela asociada.<br> Rueda, arrastrar o flechas: avanzar / retroceder."
+ },
+ "Carte · Néon pixel art": {
+  "en": "Map · Neon pixel art",
+  "es": "Mapa · Neón pixel art"
+ },
+ "CAMPUS": {
+  "en": "CAMPUS",
+  "es": "CAMPUS"
+ },
+ "COMMERCES": {
+  "en": "SHOPS",
+  "es": "COMERCIOS"
+ },
+ "MAIRIE": {
+  "en": "TOWN HALL",
+  "es": "AYUNTAMIENTO"
+ },
+ "LOCAL DE TRI": {
+  "en": "SORTING ROOM",
+  "es": "CLASIFICACION"
+ },
+ "TRANSPORT": {
+  "en": "TRANSPORT",
+  "es": "TRANSPORTE"
+ },
+ "PORT": {
+  "en": "PORT",
+  "es": "PUERTO"
+ },
+ "DOUANE": {
+  "en": "CUSTOMS",
+  "es": "ADUANA"
+ },
+ "ECOLE": {
+  "en": "SCHOOL",
+  "es": "ESCUELA"
+ },
+ "Planche de BD cyberpunk : encrage noir épais, trame de points (<i>halftone</i>) dans les ombres, néons, pluie, récitatifs jaunes. La ville est vue en isométrie, comme un plan qu'on parcourt.<br> Glisser : se déplacer · molette : zoomer.": {
+  "en": "Cyberpunk comic page: thick black inking, halftone dots (<i>halftone</i>) in the shadows, neon, rain, yellow caption boxes. The city is seen in isometric view, like a plan you walk through.<br> Drag: move · wheel: zoom.",
+  "es": "Página de cómic cyberpunk: entintado negro grueso, trama de puntos (<i>halftone</i>) en las sombras, neones, lluvia, cartelas amarillas. La ciudad se ve en isometría, como un plano que se recorre.<br> Arrastrar: moverse · rueda: zoom."
+ },
+ "Carte · BD néon isométrique": {
+  "en": "Map · Isometric neon comic",
+  "es": "Mapa · Cómic neón isométrico"
+ },
+ "Lis {skill} et les fichiers qu’il cite, prends mes contenus ci-joints et crée un fichier de contenus pour la carte « {carte} » d’Explorer-lab.": {
+  "en": "Read {skill} and the files it refers to, take my attached content and create a content file for the “{carte}” map of Explorer-lab, in English.",
+  "es": "Lee {skill} y los archivos que cita, toma mis contenidos adjuntos y crea un archivo de contenidos para el mapa «{carte}» de Explorer-lab, en español."
+ },
+ "Vos contenus": {
+  "en": "Your content",
+  "es": "Tus contenidos"
+ },
+ "Vos propres contenus": {
+  "en": "Your own content",
+  "es": "Tus propios contenidos"
+ },
+ "Lieux, textes des bulles, explications du bouton « i », ce que compte le compteur : tout tient dans un fichier texte. Demandez-le à une IA (ChatGPT, Claude, Gemini…) avec ce message, en joignant votre cours ou vos notes :": {
+  "en": "Places, bubble texts, explanations behind the “i” button, what the counter counts: it all fits in a text file. Ask an AI (ChatGPT, Claude, Gemini…) for it with this message, attaching your course or notes:",
+  "es": "Lugares, textos de las burbujas, explicaciones del botón «i», lo que cuenta el contador: todo cabe en un archivo de texto. Pídeselo a una IA (ChatGPT, Claude, Gemini…) con este mensaje, adjuntando tu curso o tus apuntes:"
+ },
+ "Copier": {
+  "en": "Copy",
+  "es": "Copiar"
+ },
+ "Contenus chargés :": {
+  "en": "Content loaded:",
+  "es": "Contenidos cargados:"
+ },
+ "{n} découvertes": {
+  "en": "{n} discoveries",
+  "es": "{n} descubrimientos"
+ },
+ "Lien à donner aux élèves :": {
+  "en": "Link to give your students:",
+  "es": "Enlace para tus alumnos:"
+ },
+ "Charger le fichier obtenu": {
+  "en": "Load the file you got",
+  "es": "Cargar el archivo obtenido"
+ },
+ "Collez ici le fichier (il commence par --- puis format: explorer-lab)": {
+  "en": "Paste the file here (it starts with --- then format: explorer-lab)",
+  "es": "Pega aquí el archivo (empieza por --- y luego format: explorer-lab)"
+ },
+ "Choisir un fichier .md": {
+  "en": "Choose a .md file",
+  "es": "Elegir un archivo .md"
+ },
+ "… ou une adresse web": {
+  "en": "… or a web address",
+  "es": "… o una dirección web"
+ },
+ "Un fichier publié en ligne (GitHub, site de l’école…) : le lien à donner aux élèves chargera ces contenus.": {
+  "en": "A file published online (GitHub, school website…): the link for your students will load this content.",
+  "es": "Un archivo publicado en línea (GitHub, web del centro…): el enlace para los alumnos cargará estos contenidos."
+ },
+ "Revenir aux contenus d’origine": {
+  "en": "Back to the original content",
+  "es": "Volver a los contenidos originales"
+ },
+ "Fermer": {
+  "en": "Close",
+  "es": "Cerrar"
+ },
+ "Charger sur la carte": {
+  "en": "Load onto the map",
+  "es": "Cargar en el mapa"
+ },
+ "Copié ✓": {
+  "en": "Copied ✓",
+  "es": "Copiado ✓"
+ },
+ "Impossible de lire cette adresse ({e}). Le site doit autoriser la lecture depuis une autre page ; sur GitHub, utilisez l’adresse « raw ».": {
+  "en": "Could not read this address ({e}). The site must allow reading from another page; on GitHub, use the “raw” address.",
+  "es": "No se puede leer esta dirección ({e}). El sitio debe permitir la lectura desde otra página; en GitHub, usa la dirección «raw»."
+ },
+ "Collez le fichier, choisissez-le ou donnez son adresse.": {
+  "en": "Paste the file, choose it or give its address.",
+  "es": "Pega el archivo, elígelo o indica su dirección."
+ },
+ "Le fichier n’a pas été chargé :": {
+  "en": "The file was not loaded:",
+  "es": "El archivo no se ha cargado:"
+ },
+ "À vérifier aussi :": {
+  "en": "Also worth checking:",
+  "es": "Revisa también:"
+ },
+ "Chargé ({n} découvertes), avec des points à vérifier :": {
+  "en": "Loaded ({n} discoveries), with points to check:",
+  "es": "Cargado ({n} descubrimientos), con puntos que revisar:"
+ },
+ "Voir la carte": {
+  "en": "See the map",
+  "es": "Ver el mapa"
+ },
+ "Explorez la carte et cliquez sur les points lumineux. Certains ne se voient que de près : approchez-vous avec la molette.": {
+  "en": "Explore the map and click the glowing dots. Some can only be seen up close: zoom in with the wheel.",
+  "es": "Explora el mapa y haz clic en los puntos luminosos. Algunos solo se ven de cerca: acércate con la rueda."
+ },
+ "Découvertes": {
+  "en": "Discoveries",
+  "es": "Descubrimientos"
+ },
+ "Carnet : tout ce que vous avez trouvé": {
+  "en": "Notebook: everything you have found",
+  "es": "Cuaderno: todo lo que has encontrado"
+ },
+ "Partager une image de ma carte (Instagram…)": {
+  "en": "Share an image of my map (Instagram…)",
+  "es": "Compartir una imagen de mi mapa (Instagram…)"
+ },
+ "Revoir l’énigme": {
+  "en": "See the riddle again",
+  "es": "Ver de nuevo el enigma"
+ },
+ "Tout recommencer": {
+  "en": "Start again",
+  "es": "Volver a empezar"
+ },
+ "{n} / {total} {unite} manquants expliqués": {
+  "en": "{n} / {total} missing {unite} explained",
+  "es": "{n} / {total} {unite} que faltan explicados"
+ },
+ "Effacer toutes vos découvertes ?": {
+  "en": "Erase all your discoveries?",
+  "es": "¿Borrar todos tus descubrimientos?"
+ },
+ "Diorama": {
+  "en": "Diorama",
+  "es": "Diorama"
+ },
+ "Découverte": {
+  "en": "Discovery",
+  "es": "Descubrimiento"
+ },
+ "+{n} {unite} expliqués": {
+  "en": "+{n} {unite} explained",
+  "es": "+{n} {unite} explicados"
+ },
+ "Aller plus loin": {
+  "en": "Find out more",
+  "es": "Saber más"
+ },
+ "{n} écarts expliqués sur {total}": {
+  "en": "{n} of {total} gaps explained",
+  "es": "{n} de {total} diferencias explicadas"
+ },
+ "Chaque écart trouvé sur la carte remplace un « À découvrir ».": {
+  "en": "Each gap found on the map replaces a “To discover”.",
+  "es": "Cada diferencia encontrada en el mapa sustituye un «Por descubrir»."
+ },
+ "Dans Excel": {
+  "en": "In Excel",
+  "es": "En Excel"
+ },
+ "Rien encore.": {
+  "en": "Nothing yet.",
+  "es": "Nada todavía."
+ },
+ "Carnet d’exploration": {
+  "en": "Exploration notebook",
+  "es": "Cuaderno de exploración"
+ },
+ "Ce que vous avez trouvé": {
+  "en": "What you have found",
+  "es": "Lo que has encontrado"
+ },
+ "sur": {
+  "en": "of",
+  "es": "de"
+ },
+ "À découvrir": {
+  "en": "To discover",
+  "es": "Por descubrir"
+ },
+ "Hausse": {
+  "en": "Increase",
+  "es": "Subida"
+ },
+ "Baisse": {
+  "en": "Decrease",
+  "es": "Bajada"
+ },
+ "J’ai exploré « {titre} » sur Explorer-lab ({carte}) : {n}/{total} découvertes": {
+  "en": "I explored “{titre}” on Explorer-lab ({carte}): {n}/{total} discoveries",
+  "es": "He explorado «{titre}» en Explorer-lab ({carte}): {n}/{total} descubrimientos"
+ },
+ ", {n}/{total} {unite} manquants expliqués": {
+  "en": ", {n}/{total} missing {unite} explained",
+  "es": ", {n}/{total} {unite} que faltan explicados"
+ },
+ ". Avec @{compte} 🗺️": {
+  "en": ". With @{compte} 🗺️",
+  "es": ". Con @{compte} 🗺️"
+ },
+ "Partager ma carte": {
+  "en": "Share my map",
+  "es": "Compartir mi mapa"
+ },
+ "Image à partager": {
+  "en": "Image to share",
+  "es": "Imagen para compartir"
+ },
+ "Publication (4:5)": {
+  "en": "Post (4:5)",
+  "es": "Publicación (4:5)"
+ },
+ "Partagez l’image ou téléchargez-la.": {
+  "en": "Share the image or download it.",
+  "es": "Comparte la imagen o descárgala."
+ },
+ "Dans Instagram, collez la légende ; en story, ajoutez aussi le sticker « Mention » {compte}.": {
+  "en": "In Instagram, paste the caption; in a story, also add the “Mention” sticker {compte}.",
+  "es": "En Instagram, pega el texto; en una historia, añade también el sticker «Mención» {compte}."
+ },
+ "Partager…": {
+  "en": "Share…",
+  "es": "Compartir…"
+ },
+ "Télécharger l’image": {
+  "en": "Download the image",
+  "es": "Descargar la imagen"
+ },
+ "Copier la légende": {
+  "en": "Copy the caption",
+  "es": "Copiar el texto"
+ },
+ "L’image est fabriquée sur votre appareil et n’est envoyée nulle part : ni à votre enseignant, ni à la plateforme. Vous seul décidez de la publier.": {
+  "en": "The image is made on your device and sent nowhere: not to your teacher, not to the platform. Only you decide whether to post it.",
+  "es": "La imagen se crea en tu dispositivo y no se envía a ningún sitio: ni a tu profesor, ni a la plataforma. Solo tú decides si la publicas."
+ },
+ "découvertes": {
+  "en": "discoveries",
+  "es": "descubrimientos"
+ },
+ "Ouvrir sur un téléphone": {
+  "en": "Open on a phone",
+  "es": "Abrir en un móvil"
+ },
+ "Adresse locale : ce QR code ne marchera depuis un téléphone qu’une fois la page publiée.": {
+  "en": "Local address: this QR code will only work from a phone once the page is published.",
+  "es": "Dirección local: este código QR solo funcionará desde un móvil cuando la página esté publicada."
+ },
+ "Fichier introuvable : {f}": {
+  "en": "File not found: {f}",
+  "es": "Archivo no encontrado: {f}"
+ },
+ "Exporter en SCORM": {
+  "en": "Export as SCORM",
+  "es": "Exportar en SCORM"
+ },
+ "Exporter cette carte en SCORM": {
+  "en": "Export this map as SCORM",
+  "es": "Exportar este mapa en SCORM"
+ },
+ "Un fichier .zip à déposer dans Moodle (activité « Paquetage SCORM ») ou dans une autre plateforme. Il contient la carte et ses {n} découvertes{perso} ; la plateforme garde la progression de chaque élève d’une séance à l’autre.": {
+  "en": "A .zip file to upload to Moodle (“SCORM package” activity) or another platform. It contains the map and its {n} discoveries{perso}; the platform keeps each student’s progress from one session to the next.",
+  "es": "Un archivo .zip para subir a Moodle (actividad «Paquete SCORM») o a otra plataforma. Contiene el mapa y sus {n} descubrimientos{perso}; la plataforma guarda el progreso de cada alumno de una sesión a otra."
+ },
+ "(vos contenus : « {titre} »)": {
+  "en": " (your content: “{titre}”)",
+  "es": " (tus contenidos: «{titre}»)"
+ },
+ "Titre": {
+  "en": "Title",
+  "es": "Título"
+ },
+ "Version": {
+  "en": "Version",
+  "es": "Versión"
+ },
+ "SCORM 1.2 (recommandé, Moodle)": {
+  "en": "SCORM 1.2 (recommended, Moodle)",
+  "es": "SCORM 1.2 (recomendado, Moodle)"
+ },
+ "SCORM 2004 4ᵉ édition": {
+  "en": "SCORM 2004 4th edition",
+  "es": "SCORM 2004 4.ª edición"
+ },
+ "Activité terminée quand l’élève a…": {
+  "en": "Activity complete when the student has…",
+  "es": "Actividad terminada cuando el alumno ha…"
+ },
+ "trouvé les {n} découvertes": {
+  "en": "found the {n} discoveries",
+  "es": "encontrado los {n} descubrimientos"
+ },
+ "résolu l’énigme (les {n} {unite} expliqués)": {
+  "en": "solved the riddle (the {n} {unite} explained)",
+  "es": "resuelto el enigma (los {n} {unite} explicados)"
+ },
+ "trouvé la moitié des découvertes ({n})": {
+  "en": "found half of the discoveries ({n})",
+  "es": "encontrado la mitad de los descubrimientos ({n})"
+ },
+ "Envoyer une note : la part des découvertes trouvées, sur 100": {
+  "en": "Send a grade: the share of discoveries found, out of 100",
+  "es": "Enviar una nota: la proporción de descubrimientos encontrados, sobre 100"
+ },
+ "Annuler": {
+  "en": "Cancel",
+  "es": "Cancelar"
+ },
+ "Télécharger le paquet": {
+  "en": "Download the package",
+  "es": "Descargar el paquete"
+ },
+ "Préparation…": {
+  "en": "Preparing…",
+  "es": "Preparando…"
+ },
+ "Excel pour l’humanitaire": {
+  "en": "Excel for humanitarian work",
+  "es": "Excel para la acción humanitaria"
+ },
+ "kits": {
+  "en": "kits",
+  "es": "kits"
+ },
+ "Story (9:16)": {
+  "en": "Story (9:16)",
+  "es": "Historia (9:16)"
+ },
+ "600 kits annoncés · 410 remis aux élèves inscrits · <b>où sont passés les 190 autres ?</b>": {
+  "en": "600 kits announced · 410 handed to enrolled pupils · <b>where did the other 190 go?</b>",
+  "es": "600 kits anunciados · 410 entregados a los alumnos inscritos · <b>¿dónde están los otros 190?</b>"
+ },
+ "Le contenu est le même sur les trois cartes ; seule l’ambiance change. Chaque carte garde ses propres découvertes.": {
+  "en": "The content is the same on all three maps; only the style changes. Each map keeps its own discoveries.",
+  "es": "El contenido es el mismo en los tres mapas; solo cambia el ambiente. Cada mapa guarda sus propios descubrimientos."
+ }
+}

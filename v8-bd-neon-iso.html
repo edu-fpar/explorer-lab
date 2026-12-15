@@ -2,6 +2,9 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script src="i18n-en.js"></script>
+<script src="i18n-es.js"></script>
+<script src="i18n.js"></script>
 <title>Carte · BD néon isométrique</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="commun.css">
@@ -25,9 +28,9 @@
 <svg id="m" xmlns="http://www.w3.org/2000/svg"></svg>
 <div id="pluie"></div>
 <div class="cartouche">
-  <a href="index.html">← Galerie</a>
-  <h1>8 · BD néon, vue isométrique</h1>
-  <p>Planche de BD cyberpunk : encrage noir épais, trame de points (<i>halftone</i>) dans les ombres, néons, pluie, récitatifs jaunes. La ville est vue en isométrie, comme un plan qu'on parcourt.<br>
+  <a href="index.html" data-t>← Galerie</a>
+  <h1 data-t>8 · BD néon, vue isométrique</h1>
+  <p data-t>Planche de BD cyberpunk : encrage noir épais, trame de points (<i>halftone</i>) dans les ombres, néons, pluie, récitatifs jaunes. La ville est vue en isométrie, comme un plan qu'on parcourt.<br>
   Glisser : se déplacer · molette : zoomer.</p>
 </div>
 <script>
@@ -114,7 +117,7 @@ for (const b of boites) {
   if (b.lieu) {
     const [cx, cy] = iso(x + w / 2, y + d / 2, h);
     el('line', { x1: cx, y1: cy, x2: cx, y2: cy - 70, stroke: b.neon, 'stroke-width': 2, opacity: .7, filter: 'url(#lueur)' }, g);
-    const txt = b.lieu.nom.toUpperCase(), lw = txt.length * 9.6 + 24;
+    const txt = (window.EL ? EL.t(b.lieu.nom) : b.lieu.nom).toUpperCase(), lw = txt.length * 9.6 + 24;
     const lg = el('g', { transform: `translate(${cx - lw / 2},${cy - 104}) rotate(-3 ${lw / 2} 16)` }, legendes);
     el('rect', { x: 4, y: 4, width: lw, height: 32, fill: O }, lg);
     el('rect', { x: 0, y: 0, width: lw, height: 32, fill: JAUNE, stroke: O, 'stroke-width': 3 }, lg);
