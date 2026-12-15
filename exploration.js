@@ -19,7 +19,7 @@ const COULEURS = { s1: '#5b6fd0', s2: '#e66a3c', s3: '#d9ac2e', neutre: '#ddd6e8
 //   decalages: { idDécouverte: [x, y, z] } pour placer une pastille à la main
 // Un lieu peut donner `haut` (hauteur de son bâtiment) : les pastilles sans objet se posent juste au-dessus.
 export function installerExploration({ THREE, camera, CSS2DObject, lieux, bloc, canvas, controls,
-  cle = 'carto-lab-exploration-diorama', echelle = 1, seuils = { moyen: 125, pres: 70 }, theme, palette, decalages = {} }) {
+  cle = 'explorer-lab-exploration-diorama', echelle = 1, seuils = { moyen: 125, pres: 70 }, theme, palette, decalages = {} }) {
   const CLE = cle, SEUILS = { loin: Infinity, ...seuils };
   if (theme) document.body.classList.add(theme);
   const peindre = html => palette ? Object.keys(COULEURS).reduce((h, k) => palette[k] ? h.split(COULEURS[k]).join(palette[k]) : h, html) : html;

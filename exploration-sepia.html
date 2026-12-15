@@ -203,7 +203,7 @@ const chemin = new THREE.CatmullRomCurve3([[0, -80], [-30, -60], [-55, -12], [-2
 const carton = bloc(scene, 1.6, 1.4, 1.6, '#8f7458', 0, 0, 0);
 
 const explo = installerExploration({ THREE, camera, CSS2DObject, lieux: Object.fromEntries(L.map(p => [p.id, p])), bloc,
-  canvas: renderer.domElement, controls, cle: 'carto-lab-exploration-sepia', echelle: 2, seuils: { moyen: 170, pres: 95 }, theme: 'theme-sepia',
+  canvas: renderer.domElement, controls, cle: 'explorer-lab-exploration-sepia', echelle: 2, seuils: { moyen: 170, pres: 95 }, theme: 'theme-sepia',
   palette: { s1: '#266fa3', s2: '#a8452a', s3: '#c79a2e', neutre: '#e3dccd', inconnu: '#e6dfd1', grille: '#ece5d8' } });
 
 // ---------- post-traitement : sépia, grain, vignettage ----------

@@ -1,4 +1,4 @@
-# Carto-lab : contenu de l'exploration (proposition à valider)
+# Explorer-lab : contenu de l'exploration (proposition à valider)
 
 > Statut : **brouillon à relire par François**. Aucun code tant que ce contenu n'est pas validé.
 > Les chiffres d'exemple sont fictifs et à présenter comme tels. Les règles (fiscalité, douane, transport) sont à vérifier avant d'entrer dans l'appli.
