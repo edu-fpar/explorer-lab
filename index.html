@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Carto-lab · Vignettes d'ambiance</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #f6f3ee; color: #2b2340; overflow: auto; }
+  header { padding: 28px 32px 8px; max-width: 1400px; margin: auto; }
+  h1 { margin: 0 0 6px; font-size: 26px; }
+  header p { margin: 0; max-width: 820px; line-height: 1.5; opacity: .8; }
+  main { display: grid; grid-template-columns: repeat(auto-fit, minmax(560px, 1fr)); gap: 24px; padding: 20px 32px 40px; max-width: 1400px; margin: auto; }
+  article { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 24px rgba(40, 20, 60, .1); display: flex; flex-direction: column; }
+  .apercu { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #ddd; }
+  .apercu iframe { position: absolute; top: 0; left: 0; width: 200%; height: 200%; border: 0; transform: scale(.5); transform-origin: 0 0; pointer-events: none; }
+  .apercu a { position: absolute; inset: 0; }
+  .texte { padding: 16px 20px 20px; }
+  h2 { margin: 0 0 6px; font-size: 18px; }
+  .texte p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; }
+  .mots { font-size: 12.5px; color: #5b4f75; background: #f3effa; border-radius: 8px; padding: 8px 10px; line-height: 1.5; }
+  .mots b { color: #2b2340; }
+  .ouvrir { display: inline-block; margin-top: 12px; padding: 7px 14px; border-radius: 999px; background: #2b2340; color: #fff; text-decoration: none; font-weight: 600; font-size: 13px; }
+  .qr-page { float: right; display: flex; gap: 12px; align-items: center; background: #fff; border-radius: 14px; padding: 10px 14px 10px 10px; margin: 0 0 12px 20px; box-shadow: 0 4px 16px rgba(40, 20, 60, .08); max-width: 320px; }
+  .qr-image { width: 112px; flex: none; }
+  .qr-image svg { display: block; width: 100%; height: auto; }
+  .qr-texte { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; line-height: 1.35; }
+  .qr-texte span { color: #7a6a98; word-break: break-all; }
+  .qr-texte em { color: #b2461a; font-size: 11.5px; }
+  @media (max-width: 700px) { .qr-page { float: none; margin: 0 0 12px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="qr-page"></div>
+  <h1>Carto-lab · quatre ambiances de carte</h1>
+  <p>Même contenu partout (la chaîne d'une collecte étudiante de kits : campus, commerces, mairie, local de tri, transporteur, port, douane, école partenaire), quatre styles d'illustration. Les mots-clés servent à décrire le style à une IA (Google AI Studio ou autre).</p>
+  <p style="margin-top:10px"><a class="ouvrir" href="humanitaire.html">🔎 Galerie « humanitaire » : les cartes à explorer (36 découvertes)</a></p>
+</header>
+<main>
+  <article>
+    <div class="apercu"><iframe src="v1-diorama-lowpoly.html#vignette" loading="lazy"></iframe><a href="v1-diorama-lowpoly.html"></a></div>
+    <div class="texte">
+      <h2>1 · Diorama low-poly</h2>
+      <p>Le style de votre première image : un plateau 3D aux facettes visibles, couleurs pastel, arbres et maisons comme des jouets, nuages qui portent leur ombre. Vue survolée, on tourne autour.</p>
+      <div class="mots"><b>Mots-clés :</b> low-poly, flat shading, pastel colors, toy-like miniature diorama, tilt-shift, soft shadows, isometric-ish camera, Three.js</div>
+      <a class="ouvrir" href="v1-diorama-lowpoly.html">Ouvrir en grand</a>
+    </div>
+  </article>
+  <article>
+    <div class="apercu"><iframe src="v2-archipel-toon.html#vignette" loading="lazy"></iframe><a href="v2-archipel-toon.html"></a></div>
+    <div class="texte">
+      <h2>2 · Archipel « toon »</h2>
+      <p>Le style de votre deuxième image : 3D lisse mais ombrée en trois tons francs, eau turquoise stylisée avec écume et vaguelettes animées. Chaque acteur est une île, un bateau fait la tournée.</p>
+      <div class="mots"><b>Mots-clés :</b> toon shading, cel-shaded 3D, stylized water shader, foam, Animal Crossing / Wind Waker-like (style, not copy), vibrant tropical, Three.js MeshToonMaterial</div>
+      <a class="ouvrir" href="v2-archipel-toon.html">Ouvrir en grand</a>
+    </div>
+  </article>
+  <article>
+    <div class="apercu"><iframe src="v3-cartoon-defilement.html#vignette" loading="lazy"></iframe><a href="v3-cartoon-defilement.html"></a></div>
+    <div class="texte">
+      <h2>3 · Cartoon à contours, en défilement</h2>
+      <p>Le style de votre troisième image : 2D vectorielle, traits noirs épais, aplats et ombres nettes, plans en parallaxe. Le monde défile de gauche à droite et un carton suit le trajet des kits.</p>
+      <div class="mots"><b>Mots-clés :</b> 2D vector cartoon, thick outlines, cel shading, flat colors, side-scrolling parallax, dusk sky, cozy indie game art, SVG</div>
+      <a class="ouvrir" href="v3-cartoon-defilement.html">Ouvrir en grand</a>
+    </div>
+  </article>
+  <article>
+    <div class="apercu"><iframe src="v4-papier-decoupe.html#vignette" loading="lazy"></iframe><a href="v4-papier-decoupe.html"></a></div>
+    <div class="texte">
+      <h2>4 · Papier découpé, en couches</h2>
+      <p>La piste « 2D mais joli » : vue de dessus, chaque niveau de relief est une feuille de papier découpée avec son ombre portée. Les couches bougent avec la souris, ce qui donne du relief sans 3D.</p>
+      <div class="mots"><b>Mots-clés :</b> layered paper cut map, papercraft, topographic contour layers, drop shadows, paper texture, illustrated map, parallax layers, Canvas 2D</div>
+      <a class="ouvrir" href="v4-papier-decoupe.html">Ouvrir en grand</a>
+    </div>
+  </article>
+</main>
+<header>
+  <h1>Série 2 · archive sépia et néon</h1>
+  <p>Deux nouveaux thèmes visuels : la reconstitution d'archive en brume (une vignette) et le néon (trois manières : 3D, pixel art, BD).</p>
+</header>
+<main>
+  <article>
+    <div class="apercu"><iframe src="v5-maquette-sepia.html#vignette" loading="lazy"></iframe><a href="v5-maquette-sepia.html"></a></div>
+    <div class="texte">
+      <h2>5 · Maquette sépia, dans la brume</h2>
+      <p>Comme vos images de la tour : monochrome chaud, ciel et sol presque blancs, brume qui efface le lointain, structures métalliques en treillis, rangées d'arbres, grain de film. Chaque acteur est un pavillon d'exposition ; un fleuve sépare le départ de l'arrivée.</p>
+      <div class="mots"><b>Mots-clés :</b> sepia monochrome, archival reconstruction, 1900 world's fair, atmospheric haze / fog, wrought-iron lattice, architectural maquette, film grain, vignette</div>
+      <a class="ouvrir" href="v5-maquette-sepia.html">Ouvrir en grand</a>
+    </div>
+  </article>
+  <article>
+    <div class="apercu"><iframe src="v6-ville-neon.html#vignette" loading="lazy"></iframe><a href="v6-ville-neon.html"></a></div>
+    <div class="texte">
+      <h2>6 · Ville néon (synthwave)</h2>
+      <p>Survol 3D de nuit : sol en grille lumineuse, soleil rayé à l'horizon, montagnes en fil de fer, arêtes des immeubles en néon avec halo, faisceaux sur les lieux, voitures volantes.</p>
+      <div class="mots"><b>Mots-clés :</b> synthwave, retrowave, outrun, neon grid, bloom / glow, cyberpunk city at night, magenta and cyan palette, Three.js UnrealBloomPass</div>
+      <a class="ouvrir" href="v6-ville-neon.html">Ouvrir en grand</a>
+    </div>
+  </article>
+  <article>
+    <div class="apercu"><iframe src="v7-neon-pixel.html#vignette" loading="lazy"></iframe><a href="v7-neon-pixel.html"></a></div>
+    <div class="texte">
+      <h2>7 · Néon pixel art</h2>
+      <p>Comme vos vignettes musicales : petite résolution agrandie, dégradés tramés, ville et enseignes en néon, lignes d'écran cathodique. Défilement façon jeu rétro, jusqu'aux palmiers de l'arrivée.</p>
+      <div class="mots"><b>Mots-clés :</b> pixel art, 16-bit, synthwave pixel, dithering, neon signs, CRT scanlines, retro game side-scroller, limited palette</div>
+      <a class="ouvrir" href="v7-neon-pixel.html">Ouvrir en grand</a>
+    </div>
+  </article>
+  <article>
+    <div class="apercu"><iframe src="v8-bd-neon-iso.html#vignette" loading="lazy"></iframe><a href="v8-bd-neon-iso.html"></a></div>
+    <div class="texte">
+      <h2>8 · BD néon, vue isométrique</h2>
+      <p>Comme votre couverture de BD : encrage noir épais, trame de points dans les ombres, néons sous la pluie, récitatifs jaunes. La ville est vue en isométrie, comme un plan qu'on parcourt.</p>
+      <div class="mots"><b>Mots-clés :</b> comic book art, cyberpunk, heavy ink outlines, halftone shading, Ben-Day dots, neon rain, isometric city map, caption boxes</div>
+      <a class="ouvrir" href="v8-bd-neon-iso.html">Ouvrir en grand</a>
+    </div>
+  </article>
+</main>
+<script src="vendor/qrcode.js"></script>
+<script src="qr.js"></script>
+</body>
+</html>

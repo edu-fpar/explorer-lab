@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Carte · Maquette sépia</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="commun.css">
+<style>
+  body { background: #e6e1d7; }
+  .etiquette.archive { background: #f4efe4; border: 1px solid #6b5a46; border-radius: 2px; color: #3a2e22;
+    font: italic 600 13px Georgia, "Times New Roman", serif; letter-spacing: .04em; box-shadow: 0 2px 6px rgba(60, 45, 30, .25); }
+  .cartouche { background: rgba(244, 239, 228, .85); color: #3a2e22; font-family: Georgia, serif; }
+  .cartouche a { color: #6b5a46; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "./node_modules/three/build/three.module.js",
+  "three/addons/": "./node_modules/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div class="cartouche">
+  <a href="index.html">← Galerie</a>
+  <h1>5 · Maquette sépia, dans la brume</h1>
+  <p>Reconstitution d'archive : monochrome chaud, brume qui avale le lointain, structures métalliques en treillis fines comme des gravures, grain de film.<br>
+  Glisser : se déplacer · clic droit : tourner · molette : zoomer.</p>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { MapControls } from 'three/addons/controls/MapControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+if (location.hash === '#vignette') document.body.classList.add('embed');
+const BRUME = '#e6e1d7';
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const labels = new CSS2DRenderer(); labels.setSize(innerWidth, innerHeight);
+Object.assign(labels.domElement.style, { position: 'absolute', top: 0, left: 0, pointerEvents: 'none' });
+document.body.appendChild(labels.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(BRUME);
+scene.fog = new THREE.Fog(BRUME, 90, 400);
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, .5, 1000);
+camera.position.set(25, 30, 150);
+const controls = new MapControls(camera, renderer.domElement);
+controls.target.set(0, 20, -10); controls.enableDamping = true; controls.maxPolarAngle = 1.45;
+controls.minDistance = 25; controls.maxDistance = 260;
+controls.autoRotate = true; controls.autoRotateSpeed = .25;
+let reprise;
+controls.addEventListener('start', () => { controls.autoRotate = false; clearTimeout(reprise); });
+controls.addEventListener('end', () => { reprise = setTimeout(() => controls.autoRotate = true, 6000); });
+
+scene.add(new THREE.HemisphereLight('#fffaf0', '#b9b0a0', 2.2));
+const soleil = new THREE.DirectionalLight('#fff4e0', 1.6);
+soleil.position.set(80, 120, 40); soleil.castShadow = true; soleil.shadow.mapSize.set(2048, 2048);
+Object.assign(soleil.shadow.camera, { left: -140, right: 140, top: 140, bottom: -140, near: 10, far: 400 });
+scene.add(soleil);
+
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .9, ...o });
+const FER = '#4e3d2f';
+const ligneMat = new THREE.LineBasicMaterial({ color: FER, transparent: true, opacity: .9 });
+const ombre = m => { m.castShadow = m.receiveShadow = true; return m; };
+function bloc(g, w, h, d, c, x, y, z) { const m = ombre(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c))); m.position.set(x, y + h / 2, z); g.add(m); return m; }
+function lignes(g, geo) { const l = new THREE.LineSegments(geo, ligneMat); g.add(l); return l; }
+
+// ---------- sol, pelouses, allées, fleuve ----------
+const sol = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), mat('#f0ece3')); sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; scene.add(sol);
+function aplat(w, d, c, x, z, y = .05) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat(c)); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = true; scene.add(m); }
+aplat(32, 120, '#e2ddd1', 0, -40);
+for (const x of [-22, 22]) aplat(6, 130, '#d6cfc2', x, -40, .06);
+aplat(10, 300, '#dcd5c8', 0, 40, .04);
+for (const [x, z] of [[-60, -40], [60, -40], [-60, 110], [60, 110]]) aplat(40, 50, '#e4dfd4', x, z);
+const fleuve = new THREE.Mesh(new THREE.PlaneGeometry(900, 24), mat('#c3bcb0', { roughness: .25, metalness: .15 }));
+fleuve.rotation.x = -Math.PI / 2; fleuve.position.set(0, .08, 50); scene.add(fleuve);
+for (const z of [37.5, 62.5]) bloc(scene, 900, 1, 1, '#d8d1c4', 0, 0, z);
+
+// ---------- rangées d'arbres ----------
+const pos = [];
+for (let z = -105; z <= 30; z += 4.5) for (const x of [-27, -17, 17, 27]) pos.push([x, z]);
+for (let x = -120; x <= 120; x += 5) if (Math.abs(x) > 8) pos.push([x, 33], [x, 67]);
+for (let z = 75; z < 140; z += 5) for (const x of [-14, 14]) pos.push([x, z]);
+const tronc = new THREE.InstancedMesh(new THREE.CylinderGeometry(.15, .2, 2.4, 5).translate(0, 1.2, 0), mat('#5a4a3c'), pos.length);
+const houppe = new THREE.InstancedMesh(new THREE.SphereGeometry(1.4, 8, 6).translate(0, 3.2, 0), mat('#6e6456'), pos.length);
+const m4 = new THREE.Matrix4();
+pos.forEach(([x, z], i) => { const s = .9 + Math.random() * .25; m4.makeScale(s, s, s).setPosition(x, 0, z); tronc.setMatrixAt(i, m4); houppe.setMatrixAt(i, m4); });
+tronc.castShadow = houppe.castShadow = true; scene.add(tronc, houppe);
+
+// ---------- ville pâle autour ----------
+for (let i = 0; i < 260; i++) {
+  const x = (Math.random() - .5) * 600, z = (Math.random() - .5) * 600;
+  if (Math.abs(x) < 75 && z > -130 && z < 150) continue;
+  if (z > 34 && z < 66) continue;
+  const w = 8 + Math.random() * 14, d = 8 + Math.random() * 14, h = 3 + Math.random() * 7;
+  bloc(scene, w, h, d, '#ebe6dc', x, 0, z);
+  bloc(scene, w * .96, .8, d * .96, '#d5cdbf', x, h, z);
+}
+
+// ---------- constructions en treillis ----------
+function tour(g, h, base) {
+  const N = 26, larg = t => base * Math.pow(1 - t, 1.7) + 1.2;
+  const pts = [], pied = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, y = t * h, w = larg(t) / 2;
+    pied.push([[-w, y, -w], [w, y, -w], [w, y, w], [-w, y, w]]);
+  }
+  for (let i = 0; i < N; i++) for (let k = 0; k < 4; k++) {
+    const a = pied[i][k], b = pied[i][(k + 1) % 4], c = pied[i + 1][k], d = pied[i + 1][(k + 1) % 4];
+    pts.push(...a, ...c, ...a, ...d, ...b, ...c, ...a, ...b);
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); lignes(g, geo);
+  for (let k = 0; k < 4; k++) {
+    const courbe = new THREE.CatmullRomCurve3(pied.map(n => new THREE.Vector3(...n[k])));
+    g.add(ombre(new THREE.Mesh(new THREE.TubeGeometry(courbe, 40, .35, 5), mat(FER))));
+  }
+  for (const t of [.18, .42, .78]) { const w = larg(t) + 1.5; bloc(g, w, .7, w, '#6a5646', 0, t * h, 0); }
+  const arc = []; const w0 = base / 2 * .9;
+  for (const [ax, az, bx, bz] of [[-w0, -w0, w0, -w0], [w0, -w0, w0, w0], [w0, w0, -w0, w0], [-w0, w0, -w0, -w0]]) {
+    for (let i = 0; i < 16; i++) {
+      const t0 = i / 16, t1 = (i + 1) / 16;
+      arc.push(ax + (bx - ax) * t0, Math.sin(t0 * Math.PI) * h * .14 + 1, az + (bz - az) * t0, ax + (bx - ax) * t1, Math.sin(t1 * Math.PI) * h * .14 + 1, az + (bz - az) * t1);
+    }
+  }
+  const ga = new THREE.BufferGeometry(); ga.setAttribute('position', new THREE.Float32BufferAttribute(arc, 3)); lignes(g, ga);
+  const ant = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, 6, 5), mat(FER)); ant.position.y = h + 3; g.add(ant);
+}
+function dome(g, r, x, z, socle = 5) {
+  bloc(g, r * 2.4, socle, r * 2.4, '#ece6da', x, 0, z);
+  const d = ombre(new THREE.Mesh(new THREE.SphereGeometry(r, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat('#cfc6b7')));
+  d.position.set(x, socle, z); g.add(d);
+  const fil = lignes(g, new THREE.WireframeGeometry(new THREE.SphereGeometry(r * 1.01, 16, 6, 0, Math.PI * 2, 0, Math.PI / 2))); fil.position.set(x, socle, z);
+  bloc(g, 1.2, 2, 1.2, '#cfc6b7', x, socle + r, z);
+}
+function halle(g, long, r, x, z, rot = 0) {
+  const h = new THREE.Group(); h.position.set(x, 0, z); h.rotation.y = rot; g.add(h);
+  bloc(h, long, 4, r * 2, '#ece6da', 0, 0, 0);
+  const v = new THREE.CylinderGeometry(r, r, long, 24, 1, true, 0, Math.PI);
+  const verre = new THREE.Mesh(v, mat('#e9e5dc', { transparent: true, opacity: .55, side: THREE.DoubleSide }));
+  verre.rotation.z = Math.PI / 2; verre.position.y = 4; h.add(verre);
+  const fil = lignes(h, new THREE.WireframeGeometry(new THREE.CylinderGeometry(r, r, long, 14, 12, true, 0, Math.PI)));
+  fil.rotation.z = Math.PI / 2; fil.position.y = 4;
+  return h;
+}
+function rotonde(g, r, x, z) {
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI; const c = ombre(new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, 5, 6), mat('#f2ede3'))); c.position.set(x + Math.cos(a) * r, 2.5, z + Math.sin(a) * r * (z > 0 ? 1 : -1)); g.add(c); }
+}
+function grue(g, x, z, h) {
+  const geo = new THREE.BoxGeometry(1.6, h, 1.6, 1, 10, 1); const f = lignes(g, new THREE.WireframeGeometry(geo)); f.position.set(x, h / 2, z);
+  const bras = lignes(g, new THREE.WireframeGeometry(new THREE.BoxGeometry(14, 1.2, 1.2, 9, 1, 1))); bras.position.set(x + 5, h, z);
+}
+
+const L = [
+  { nom: 'Campus', x: 0, z: -95, lh: 72, b: g => tour(g, 66, 22) },
+  { nom: 'Mairie', x: -60, z: -55, lh: 22, b: g => dome(g, 8, 0, 0) },
+  { nom: 'Commerces & pharmacie', x: 60, z: -55, lh: 14, b: g => { for (let i = -1; i <= 1; i++) { bloc(g, 8, 5, 8, '#ece6da', i * 11, 0, 0); bloc(g, 9, .8, 9, '#cfc6b7', i * 11, 5, 0); } } },
+  { nom: 'Local de tri (asso)', x: -55, z: 5, lh: 18, b: g => { halle(g, 34, 8, 0, 0); for (let i = 0; i < 8; i++) bloc(g, 1.4, 1.4, 1.4, '#b9ab95', 20 + (i % 3) * 1.6, Math.floor(i / 3) * 1.4, -3 + (i % 2) * 2); } },
+  { nom: 'Transporteur', x: 55, z: 5, lh: 18, b: g => { halle(g, 30, 7, 0, 0); for (let i = 0; i < 5; i++) bloc(g, 5, 3, 3, i ? '#8f7f6c' : '#4e3d2f', -16 + i * 5.6, 0, 11); } },
+  { nom: 'Port de départ', x: 30, z: 32, lh: 26, b: g => { grue(g, -6, 0, 18); grue(g, 10, 0, 15); } },
+  { nom: 'Douane', x: 0, z: 74, lh: 14, b: g => { bloc(g, 8, 5, 6, '#ece6da', 0, 0, 0); bloc(g, 9, .8, 7, '#cfc6b7', 0, 5, 0); } },
+  { nom: 'École partenaire', x: 0, z: 112, lh: 30, b: g => { dome(g, 9, 0, 0, 7); bloc(g, 60, 6, 8, '#ece6da', 0, 0, 4); rotonde(g, 30, 0, -4); } },
+];
+for (const p of L) {
+  const g = new THREE.Group(); g.position.set(p.x, 0, p.z); scene.add(g); p.b(g);
+  const d = document.createElement('div'); d.className = 'etiquette archive'; d.textContent = p.nom;
+  const lab = new CSS2DObject(d); lab.position.set(0, p.lh, 0); g.add(lab);
+}
+// pont en treillis
+bloc(scene, 10, 1, 30, '#d5cdbf', 0, 2, 50);
+{ const f = lignes(scene, new THREE.WireframeGeometry(new THREE.BoxGeometry(10, 4, 30, 1, 1, 10))); f.position.set(0, 5, 50); }
+
+// péniches
+const peniches = [];
+for (let i = 0; i < 4; i++) {
+  const g = new THREE.Group(); bloc(g, 12, 1.4, 3.4, '#5c4b3c', 0, 0, 0); bloc(g, 3, 1.8, 2.6, '#cfc6b7', -3.5, 1.4, 0);
+  g.position.set(-200 + i * 110, .1, 44 + (i % 2) * 10); g.userData.v = (i % 2 ? -1 : 1) * (3 + Math.random() * 2); scene.add(g); peniches.push(g);
+}
+// le carton voyageur
+const chemin = new THREE.CatmullRomCurve3([[0, -80], [-30, -60], [-55, -12], [-20, 18], [40, 18], [30, 30], [5, 36], [0, 50], [0, 70], [0, 100]].map(([x, z]) => new THREE.Vector3(x, 1.2, z)));
+const carton = bloc(scene, 1.6, 1.4, 1.6, '#8f7458', 0, 0, 0);
+
+// ---------- post-traitement : sépia, grain, vignettage ----------
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+composer.addPass(new OutputPass());
+const sepia = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime; varying vec2 vUv;
+    float rand(vec2 c){ return fract(sin(dot(c, vec2(12.9898,78.233))) * 43758.5453); }
+    void main(){
+      vec3 c = texture2D(tDiffuse, vUv).rgb;
+      float l = pow(dot(c, vec3(.299,.587,.114)), 1.15);
+      vec3 col = mix(vec3(.23,.17,.11), vec3(.97,.945,.89), l);
+      col += (rand(vUv * 1000. + fract(uTime * 7.)) - .5) * .045;
+      col *= mix(.8, 1., smoothstep(.9, .3, length(vUv - .5)));
+      gl_FragColor = vec4(col, 1.);
+    }`,
+});
+composer.addPass(sepia);
+
+const horloge = new THREE.Clock();
+function animer() {
+  const dt = Math.min(horloge.getDelta(), .05), t = horloge.elapsedTime;
+  sepia.uniforms.uTime.value = t;
+  for (const p of peniches) { p.position.x += p.userData.v * dt; if (p.position.x > 260) p.position.x = -260; if (p.position.x < -260) p.position.x = 260; }
+  const u = (t * .02) % 1, p = chemin.getPointAt(u); carton.position.set(p.x, .1 + Math.abs(Math.sin(t * 5)) * .3, p.z);
+  controls.update(); composer.render(); labels.render(scene, camera);
+  requestAnimationFrame(animer);
+}
+animer();
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); labels.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>

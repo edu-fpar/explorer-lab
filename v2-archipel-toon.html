@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Carte · Archipel toon</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="commun.css">
+<style>
+  body { background: linear-gradient(180deg, #86d3f2 0%, #c9eef8 45%, #eefafc 100%); }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "./node_modules/three/build/three.module.js",
+  "three/addons/": "./node_modules/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div class="cartouche">
+  <a href="index.html">← Galerie</a>
+  <h1>2 · Archipel « toon »</h1>
+  <p>Rendu en aplats à trois tons (<i>toon shading</i>), eau stylisée animée avec écume, une île par acteur, un bateau qui fait la tournée.<br>
+  Glisser : se déplacer · clic droit : tourner · molette : zoomer.</p>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { MapControls } from 'three/addons/controls/MapControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+if (location.hash === '#vignette') document.body.classList.add('embed');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+const labels = new CSS2DRenderer();
+labels.setSize(innerWidth, innerHeight);
+Object.assign(labels.domElement.style, { position: 'absolute', top: 0, left: 0, pointerEvents: 'none' });
+document.body.appendChild(labels.domElement);
+
+const FOG = '#d4f1f8';
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(FOG, 170, 360);
+const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 1, 1000);
+camera.position.set(-10, 85, 105);
+const controls = new MapControls(camera, renderer.domElement);
+controls.target.set(5, 0, 0);
+controls.enableDamping = true; controls.maxPolarAngle = 1.2;
+controls.minDistance = 30; controls.maxDistance = 240;
+controls.autoRotate = true; controls.autoRotateSpeed = .3;
+let reprise;
+controls.addEventListener('start', () => { controls.autoRotate = false; clearTimeout(reprise); });
+controls.addEventListener('end', () => { reprise = setTimeout(() => controls.autoRotate = true, 6000); });
+
+scene.add(new THREE.HemisphereLight('#ffffff', '#7fc8e0', 1.3));
+const soleil = new THREE.DirectionalLight('#fff6e6', 2.8);
+soleil.position.set(-50, 80, 40); soleil.castShadow = true;
+soleil.shadow.mapSize.set(2048, 2048);
+Object.assign(soleil.shadow.camera, { left: -120, right: 120, top: 80, bottom: -80, near: 10, far: 260 });
+scene.add(soleil);
+
+// 3 tons
+const grad = new THREE.DataTexture(new Uint8Array([95, 175, 255]), 3, 1, THREE.RedFormat);
+grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.needsUpdate = true;
+const toon = col => new THREE.MeshToonMaterial({ color: col, gradientMap: grad });
+const ombre = m => { m.castShadow = m.receiveShadow = true; return m; };
+
+// ---------- îles ----------
+const ILES = [
+  { id: 'campus',    nom: 'Campus',                ic: '🎓', x: -62, z: 8,   r: 16 },
+  { id: 'commerces', nom: 'Commerces & pharmacie', ic: '🛒', x: -40, z: -28, r: 9 },
+  { id: 'mairie',    nom: 'Mairie',                ic: '🏛️', x: -32, z: 28,  r: 8 },
+  { id: 'tri',       nom: 'Local de tri (asso)',   ic: '📦', x: -18, z: 0,   r: 10 },
+  { id: 'transport', nom: 'Transporteur',          ic: '🚚', x: 8,   z: -20, r: 8 },
+  { id: 'douane',    nom: 'Douane',                ic: '🛂', x: 42,  z: 10,  r: 8 },
+  { id: 'ecole',     nom: 'École partenaire',      ic: '🏫', x: 78,  z: -4,  r: 15 },
+  { x: 20, z: 22, r: 4 }, { x: -5, z: 32, r: 3.5 }, { x: 60, z: -30, r: 4 }, { x: -78, z: -22, r: 5 },
+];
+const surf = (I, d) => -.07 * I.r + .2 * Math.sqrt(Math.max(I.r * I.r - d * d, 0));
+
+function palmier(g, x, y, z, h, ang) {
+  const lx = Math.cos(ang) * h * .35, lz = Math.sin(ang) * h * .35;
+  const courbe = new THREE.QuadraticBezierCurve3(new THREE.Vector3(x, y, z), new THREE.Vector3(x + lx * .2, y + h * .6, z + lz * .2), new THREE.Vector3(x + lx, y + h, z + lz));
+  g.add(ombre(new THREE.Mesh(new THREE.TubeGeometry(courbe, 10, .32, 6), toon('#7a5432'))));
+  const top = courbe.getPoint(1);
+  const f = new THREE.Shape(); f.moveTo(0, 0); f.quadraticCurveTo(1.3, 2.6, 0, 5.5); f.quadraticCurveTo(-1.3, 2.6, 0, 0);
+  const fg = new THREE.ShapeGeometry(f, 6);
+  for (let i = 0; i < 7; i++) {
+    const piv = new THREE.Group(); piv.position.copy(top); piv.rotation.y = i / 7 * Math.PI * 2 + ang;
+    const m = ombre(new THREE.Mesh(fg, toon(i % 2 ? '#2f9a45' : '#3fb257'))); m.material.side = THREE.DoubleSide;
+    m.rotation.x = Math.PI / 2 + .35 + Math.random() * .3; piv.add(m); g.add(piv);
+  }
+  for (let i = 0; i < 3; i++) {
+    const c = new THREE.Mesh(new THREE.SphereGeometry(.38, 8, 6), toon('#6b4a2b'));
+    c.position.set(top.x + Math.cos(i * 2.1) * .5, top.y - .4, top.z + Math.sin(i * 2.1) * .5); g.add(c);
+  }
+}
+function rocher(g, x, y, z, r) {
+  const m = ombre(new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), toon('#7d7f8c')));
+  m.position.set(x, y, z); m.scale.y = .65; m.rotation.set(Math.random(), Math.random(), 0); g.add(m);
+}
+function bloc(g, w, h, d, col, x, y, z, ry = 0) {
+  const m = ombre(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), toon(col)));
+  m.position.set(x, y + h / 2, z); m.rotation.y = ry; g.add(m); return m;
+}
+function toit(g, w, h, d, col, x, y, z, ry = 0) {
+  const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(0, h); s.closePath();
+  const ge = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: .15, bevelThickness: .15, bevelSegments: 2 }); ge.translate(0, 0, -d / 2);
+  const m = ombre(new THREE.Mesh(ge, toon(col))); m.position.set(x, y, z); m.rotation.y = ry; g.add(m); return m;
+}
+function maison(g, x, y, z, ry, ct, mur = '#fff6e8') { bloc(g, 3, 2.4, 3, mur, x, y, z, ry); toit(g, 3.6, 1.6, 3.3, ct, x, y + 2.4, z, ry); }
+function drapeau(g, x, y, z, col) {
+  const p = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, 6, 6), toon('#ffffff')); p.position.set(x, y + 3, z); g.add(p);
+  bloc(g, 2.2, 1.3, .12, col, x + 1.1, y + 4.5, z);
+}
+
+const BAT = {
+  campus(g, y) {
+    bloc(g, 12, 5, 7, '#f7efe2', 0, y, 0); toit(g, 13, 2.6, 7.8, '#4f7fe0', 0, y + 5, 0);
+    for (let i = -2; i <= 2; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.4, .4, 4.6, 10), toon('#ffffff')); c.position.set(i * 2.2, y + 2.3, 3.9); g.add(c); }
+    maison(g, -8, y - .3, -5, .3, '#ff7a6b'); maison(g, 7, y - .3, -6, -.2, '#ffc24b');
+  },
+  commerces(g, y) { maison(g, -2.5, y, 0, .2, '#ff7a6b'); maison(g, 2.5, y, -1.5, -.3, '#ffc24b'); bloc(g, 1.6, .5, .3, '#2fbf6a', 2.8, y + 4.6, 1.4); bloc(g, .5, 1.6, .3, '#2fbf6a', 2.8, y + 4.05, 1.4); },
+  mairie(g, y) {
+    bloc(g, 8, 4, 5.5, '#fdf6ec', 0, y, 0);
+    const d = ombre(new THREE.Mesh(new THREE.SphereGeometry(2.3, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), toon('#8fb0ff'))); d.position.set(0, y + 4, 0); g.add(d);
+    drapeau(g, 4.8, y, 2.5, '#ff5d6c');
+  },
+  tri(g, y) {
+    bloc(g, 7, 3.4, 5.5, '#f0d3a8', 0, y, 0); toit(g, 7.6, 1.8, 6, '#c0773f', 0, y + 3.4, 0, Math.PI / 2);
+    for (const [x, yy, z] of [[5, 0, 1], [6.2, 0, 1.2], [5.6, 1.1, 1.1], [5.2, 0, -1.4], [-5, 0, 2]]) bloc(g, 1.1, 1.1, 1.1, '#e0a860', x, y + yy, z, Math.random() * .5);
+  },
+  transport(g, y) {
+    bloc(g, 6, 3.2, 2.8, '#ffffff', -1.6, y + .6, 0); bloc(g, 2.6, 2.6, 2.6, '#ff6f4f', 3, y + .6, 0);
+    for (const [x, z] of [[-3, 1.4], [-3, -1.4], [2.8, 1.4], [2.8, -1.4]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.7, .7, .5, 12), toon('#34344a')); w.rotation.x = Math.PI / 2; w.position.set(x, y + .7, z); g.add(w); }
+  },
+  douane(g, y) {
+    bloc(g, 3, 2.6, 3, '#f5f0e6', -1.5, y, 0); bloc(g, 3.8, .4, 3.8, '#4f7fe0', -1.5, y + 2.6, 0);
+    for (let i = 0; i < 5; i++) bloc(g, 1, .35, .35, i % 2 ? '#ffffff' : '#ff5d6c', 1 + i, y + 1.4, 0);
+  },
+  ecole(g, y) {
+    bloc(g, 10, 4, 6, '#ffd75e', 0, y, 0); toit(g, 11, 2.4, 6.6, '#ff6f4f', 0, y + 4, 0);
+    bloc(g, 2, 3, 2, '#fff4d0', 0, y + 5, 0); toit(g, 2.6, 1.4, 2.4, '#ff6f4f', 0, y + 8, 0);
+    drapeau(g, -6.5, y, 3, '#2fbfbf'); maison(g, 7, y - .3, -5, -.4, '#ff6f4f', '#fff0c4');
+  },
+};
+
+const uIles = [];
+for (const I of ILES) {
+  const g = new THREE.Group(); g.position.set(I.x, 0, I.z); scene.add(g);
+  const sable = ombre(new THREE.Mesh(new THREE.SphereGeometry(I.r, 48, 24), toon('#f3dba3')));
+  sable.scale.set(1, .2, 1); sable.position.y = -.07 * I.r; g.add(sable);
+  for (let k = 0; k < 2; k++) {
+    const a = Math.random() * 6.28, b = ombre(new THREE.Mesh(new THREE.SphereGeometry(I.r * .5, 32, 16), toon('#f3dba3')));
+    b.scale.set(1, .2, 1); b.position.set(Math.cos(a) * I.r * .45, -.07 * I.r * .5, Math.sin(a) * I.r * .45); g.add(b);
+  }
+  let y = surf(I, 0);
+  if (I.r >= 8) {
+    const herbe = ombre(new THREE.Mesh(new THREE.SphereGeometry(I.r * .7, 40, 20), toon('#8ccf5c')));
+    herbe.scale.set(1, .2, 1); herbe.position.y = y - .2 * I.r * .7 + .35; g.add(herbe);
+    y += .35;
+  }
+  if (I.id) {
+    const bg = new THREE.Group(); bg.position.y = -.3; g.add(bg); BAT[I.id](bg, y);
+    const d = document.createElement('div'); d.className = 'etiquette'; d.textContent = `${I.ic} ${I.nom}`;
+    const lab = new CSS2DObject(d); lab.position.set(0, y + (I.id === 'campus' ? 11 : 8.5), 0); g.add(lab);
+  }
+  const nP = I.id ? Math.round(I.r / 3.5) : 1 + Math.round(Math.random());
+  for (let k = 0; k < nP; k++) {
+    const a = Math.random() * 6.28, d = I.id ? I.r * (.62 + Math.random() * .15) : Math.random() * I.r * .3;
+    palmier(g, Math.cos(a) * d, surf(I, d) - .2, Math.sin(a) * d, 5 + Math.random() * 3, a);
+  }
+  for (let k = 0; k < Math.round(I.r / 4) + 1; k++) {
+    const a = Math.random() * 6.28, d = I.r * (.88 + Math.random() * .2);
+    rocher(g, Math.cos(a) * d, 0, Math.sin(a) * d, .7 + Math.random() * 1.1);
+  }
+  uIles.push(new THREE.Vector4(I.x, I.z, I.r * .94, 0));
+}
+while (uIles.length < 12) uIles.push(new THREE.Vector4(9999, 9999, 0, 0));
+for (let k = 0; k < 9; k++) { const a = Math.random() * 6.28, d = 60 + Math.random() * 60; rocher(scene, Math.cos(a) * d, 0, Math.sin(a) * d * .6, .8 + Math.random()); }
+
+// ---------- océan ----------
+const oceanMat = new THREE.ShaderMaterial({
+  uniforms: { uIles: { value: uIles }, uTime: { value: 0 }, uFog: { value: new THREE.Color(FOG) } },
+  vertexShader: `varying vec2 vXZ; varying vec3 vW;
+    void main(){ vec4 w = modelMatrix * vec4(position,1.); vW = w.xyz; vXZ = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+  fragmentShader: `uniform vec4 uIles[12]; uniform float uTime; uniform vec3 uFog; varying vec2 vXZ; varying vec3 vW;
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
+    float noise(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.-2.*f);
+      return mix(mix(hash(i),hash(i+vec2(1,0)),u.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),u.x), u.y); }
+    void main(){
+      float d = 1e5;
+      for (int i=0;i<12;i++){ d = min(d, length(vXZ - uIles[i].xy) - uIles[i].z); }
+      float n = noise(vXZ*.08 + uTime*.05)*.5 + noise(vXZ*.21 - uTime*.08)*.5;
+      vec3 profond = vec3(.06,.52,.80), moyen = vec3(.16,.70,.88), clair = vec3(.52,.90,.92);
+      vec3 col = mix(profond, moyen, smoothstep(45., 8., d));
+      col = mix(col, clair, smoothstep(12., 0., d + (n-.5)*5.));
+      float c = abs(noise(vXZ*.13 + vec2(uTime*.07,0.)) - noise(vXZ*.13 + vec2(0.,uTime*.06) + 5.));
+      col += smoothstep(.05, 0., c) * .28;
+      float ring = sin(d*1.1 - uTime*2.2 + n*3.);
+      float vague = smoothstep(.82, .95, ring) * smoothstep(9., 1., d);
+      float contact = smoothstep(1.8, .3, d + (n-.5)*1.6);
+      col = mix(col, vec3(1.), max(vague*.75, contact));
+      float f = smoothstep(170., 360., length(vW - cameraPosition));
+      gl_FragColor = vec4(mix(col, uFog, f), 1.);
+    }`,
+});
+const ocean = new THREE.Mesh(new THREE.PlaneGeometry(800, 800).rotateX(-Math.PI / 2), oceanMat);
+scene.add(ocean);
+
+// ---------- tournée du bateau ----------
+const tour = new THREE.CatmullRomCurve3([[-44, -6], [-30, 14], [-4, 12], [8, -4], [26, -8], [58, 4], [60, -16], [30, -28], [-10, -22], [-28, -14]]
+  .map(([x, z]) => new THREE.Vector3(x, .25, z)), true, 'centripetal');
+const ligne = new THREE.Line(new THREE.BufferGeometry().setFromPoints(tour.getSpacedPoints(300)),
+  new THREE.LineDashedMaterial({ color: '#ffffff', dashSize: 1.6, gapSize: 1.4, transparent: true, opacity: .85 }));
+ligne.computeLineDistances(); scene.add(ligne);
+function bateau() {
+  const g = new THREE.Group();
+  const coque = new THREE.Shape(); coque.moveTo(-2, 0); coque.lineTo(2, 0); coque.lineTo(2.8, 1); coque.lineTo(-2.4, 1); coque.closePath();
+  const cg = new THREE.ExtrudeGeometry(coque, { depth: 1.6, bevelEnabled: false }); cg.translate(0, 0, -.8);
+  g.add(ombre(new THREE.Mesh(cg, toon('#ffffff'))));
+  bloc(g, .9, .5, .9, '#e0a860', -.6, 1, 0); bloc(g, .9, .5, .9, '#e0a860', .5, 1, 0); bloc(g, .9, .5, .9, '#e0a860', -.1, 1.5, 0);
+  const mat = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, 4, 6), toon('#7a5432')); mat.position.set(1.2, 2.8, 0); g.add(mat);
+  const v = new THREE.Shape(); v.moveTo(0, 0); v.lineTo(0, 3); v.lineTo(-2, 0); v.closePath();
+  const voile = ombre(new THREE.Mesh(new THREE.ShapeGeometry(v), toon('#ff6f4f'))); voile.material.side = THREE.DoubleSide; voile.position.set(1.1, 1.4, 0); g.add(voile);
+  scene.add(g); return g;
+}
+const bateaux = [bateau(), bateau()];
+
+// ---------- nuages ----------
+const nuages = [];
+for (let i = 0; i < 8; i++) {
+  const g = new THREE.Group();
+  for (let k = 0; k < 4; k++) { const m = new THREE.Mesh(new THREE.SphereGeometry(2 + Math.random() * 2, 16, 12), toon('#ffffff')); m.position.set(k * 2.6 - 4, Math.random(), (Math.random() - .5) * 2); m.castShadow = true; g.add(m); }
+  g.position.set((Math.random() - .5) * 300, 46 + Math.random() * 10, (Math.random() - .5) * 140); g.userData.v = 1 + Math.random() * 1.5;
+  scene.add(g); nuages.push(g);
+}
+
+const horloge = new THREE.Clock(), tmp = new THREE.Vector3();
+function animer() {
+  const dt = Math.min(horloge.getDelta(), .05), t = horloge.elapsedTime;
+  oceanMat.uniforms.uTime.value = t;
+  bateaux.forEach((b, i) => {
+    const u = (t * .012 + i * .5) % 1, p = tour.getPointAt(u); tour.getTangentAt(u, tmp);
+    b.position.set(p.x, .05 + Math.sin(t * 2 + i) * .12, p.z);
+    b.rotation.set(Math.sin(t * 1.7 + i) * .05, Math.atan2(-tmp.z, tmp.x), 0);
+  });
+  for (const n of nuages) { n.position.x += n.userData.v * dt; if (n.position.x > 160) n.position.x = -160; }
+  controls.update(); renderer.render(scene, camera); labels.render(scene, camera);
+  requestAnimationFrame(animer);
+}
+animer();
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); labels.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>

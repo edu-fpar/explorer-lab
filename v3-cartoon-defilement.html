@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Carte · Cartoon à contours</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="commun.css">
+<style>
+  body { background: linear-gradient(180deg, #141a40 0%, #33296a 42%, #9a5f92 74%, #f2a58e 100%); cursor: grab; }
+  body:active { cursor: grabbing; }
+  svg { display: block; width: 100vw; height: 100vh; }
+  .scint { animation: scint 2.4s ease-in-out infinite; }
+  @keyframes scint { 50% { opacity: .2; } }
+  text { font-family: "Segoe UI", sans-serif; font-weight: 800; }
+</style>
+</head>
+<body>
+<div class="cartouche">
+  <a href="index.html">← Galerie</a>
+  <h1>3 · Cartoon à contours, en défilement</h1>
+  <p>2D vectorielle : traits épais, aplats et ombres franches (<i>cel shading</i>), plans en parallaxe. Le monde défile, du campus enneigé à l'école partenaire au soleil.<br>
+  Molette, glisser ou flèches : avancer / reculer.</p>
+  <button id="lecture">⏸ Pause</button>
+</div>
+<svg id="monde" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+if (location.hash === '#vignette') document.body.classList.add('embed');
+const NS = 'http://www.w3.org/2000/svg', H = 700, O = '#1d1838', SW = 4.5, FIN = 5400;
+const svg = document.getElementById('monde');
+let W = 0;
+function el(tag, at, parent) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; }
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const rnd = mulberry(7);
+const trait = (extra = {}) => ({ stroke: O, 'stroke-width': SW, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', ...extra });
+
+const defs = el('defs', {}, svg);
+const flou = el('filter', { id: 'lueur', x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs);
+el('feGaussianBlur', { stdDeviation: 7 }, flou);
+
+const gCiel = el('g', {}, svg), gLoin = el('g', {}, svg), gMilieu = el('g', {}, svg), gSol = el('g', {}, svg),
+      gPerso = el('g', {}, svg), gDevant = el('g', {}, svg), gNeige = el('g', {}, svg);
+
+// ---------- ciel : planète à anneau, cubes, étoiles ----------
+for (let i = 0; i < 170; i++) {
+  const x = rnd() * 3200, y = rnd() * 430, r = .8 + rnd() * 1.6;
+  el('circle', { cx: x, cy: y, r, fill: '#fff', class: rnd() < .4 ? 'scint' : '', style: `animation-delay:${rnd() * 3}s` }, gCiel);
+}
+for (let i = 0; i < 14; i++) {
+  const x = rnd() * 3200, y = rnd() * 360, s = 5 + rnd() * 5;
+  el('path', { d: `M${x},${y - s} Q${x},${y} ${x + s},${y} Q${x},${y} ${x},${y + s} Q${x},${y} ${x - s},${y} Q${x},${y} ${x},${y - s}Z`, fill: '#fff6c9', class: 'scint', style: `animation-delay:${rnd() * 3}s` }, gCiel);
+}
+(function planete() {
+  const g = el('g', { transform: 'translate(300,170) rotate(-14)' }, gCiel);
+  el('ellipse', { cx: 0, cy: 0, rx: 190, ry: 36, fill: 'none', stroke: '#6fe0e6', 'stroke-width': 6, opacity: .8 }, g);
+  el('circle', { cx: 0, cy: 0, r: 105, fill: '#e9eefc', ...trait() }, g);
+  el('path', { d: 'M 20,-102 A 105 105 0 0 1 20,102 A 130 130 0 0 0 20,-102Z', fill: '#c3cdee' }, g);
+  for (const [x, y, r] of [[-40, -30, 16], [30, 40, 11], [-10, 55, 8], [50, -50, 9]]) el('ellipse', { cx: x, cy: y, rx: r, ry: r * .8, fill: '#cfd7f3', ...trait({ 'stroke-width': 3 }) }, g);
+  el('circle', { cx: 0, cy: 0, r: 105, fill: 'none', ...trait() }, g);
+  el('path', { d: 'M -190 0 A 190 36 0 0 0 190 0', fill: 'none', stroke: '#6fe0e6', 'stroke-width': 6 }, g);
+  for (const [x, y, s, a] of [[-160, 22, 18, 20], [120, 30, 14, -10], [175, 4, 20, 40], [-60, 36, 12, 5]]) {
+    el('rect', { x: x - s / 2, y: y - s / 2, width: s, height: s, fill: '#5fd6dc', ...trait({ 'stroke-width': 3 }), transform: `rotate(${a} ${x} ${y})` }, g);
+  }
+})();
+
+// ---------- montagnes lointaines (0.25) ----------
+let mi = 0;
+for (let cx = -150; cx < FIN * .25 + 1900; cx += 170 + rnd() * 120) {
+  const w = 120 + rnd() * 110, top = 250 + rnd() * 120, base = 620, capH = (base - top) * .32;
+  const d = `M${cx - w},${base} C${cx - w * .4},${base} ${cx - w * .25},${top} ${cx},${top} C${cx + w * .25},${top} ${cx + w * .4},${base} ${cx + w},${base}Z`;
+  const id = 'm' + mi++;
+  el('path', { d }, el('clipPath', { id }, defs));
+  el('path', { d, fill: mi % 2 ? '#8b97cf' : '#7b88c4' }, gLoin);
+  const cg = el('g', { 'clip-path': `url(#${id})` }, gLoin);
+  el('rect', { x: cx + w * .06, y: 0, width: w, height: H, fill: O, opacity: .17 }, cg);
+  el('path', { d: `M${cx - w},${top + capH} Q${cx - w * .5},${top + capH + 22} ${cx - w * .22},${top + capH - 4} T${cx + w * .15},${top + capH + 12} T${cx + w},${top + capH - 6} L${cx + w},0 L${cx - w},0Z`, fill: '#eef1ff' }, cg);
+  el('path', { d, fill: 'none', ...trait() }, gLoin);
+}
+
+// ---------- collines + sapins (0.55) ----------
+const collineY = x => 485 + 22 * Math.sin(x * .011) + 14 * Math.sin(x * .023 + 2) + 8 * Math.sin(x * .05);
+const LIM_M = FIN * .55 + 1900;
+let dC = `M-200,${H} `, dS = `M-200,${H} `;
+for (let x = -200; x <= LIM_M; x += 12) { dC += `L${x},${collineY(x)} `; dS += `L${x},${collineY(x) + 15} `; }
+dC += `L${LIM_M},${H}Z`; dS += `L${LIM_M},${H}Z`;
+el('path', { d: dC, fill: '#e2e8ff' }, gMilieu);
+el('path', { d: dS, fill: '#3a4679' }, gMilieu);
+el('path', { d: dC, fill: 'none', ...trait() }, gMilieu);
+function sapin(g, x, y, s, couleur = '#2c6b66') {
+  const t = el('g', { transform: `translate(${x},${y}) scale(${s})` }, g);
+  el('rect', { x: -6, y: -14, width: 12, height: 18, fill: '#5a3b2e', ...trait({ 'stroke-width': 3.5 }) }, t);
+  for (let i = 0; i < 3; i++) {
+    const w = 40 - i * 9, b = -12 - i * 26, h = 46 - i * 4;
+    el('path', { d: `M${-w},${b} L${w},${b} L0,${b - h}Z`, fill: couleur, ...trait({ 'stroke-width': 4 }) }, t);
+    el('path', { d: `M${-w * .42},${b - h * .58} Q${-w * .2},${b - h * .45} 0,${b - h * .56} Q${w * .2},${b - h * .45} ${w * .42},${b - h * .58} L0,${b - h}Z`, fill: '#f3f6ff', ...trait({ 'stroke-width': 3 }) }, t);
+  }
+}
+for (let i = 0; i < 70; i++) { const x = rnd() * LIM_M; sapin(gMilieu, x, collineY(x) + 18, .45 + rnd() * .35); }
+
+// ---------- sol (1) ----------
+const MER0 = 3350, MER1 = 4150, EAU = 610;
+const solY = x => 572 + 10 * Math.sin(x * .005) + 6 * Math.sin(x * .013 + 1);
+function terre(x0, x1, dessus, dessous) {
+  let d1 = `M${x0},${H + 20} `, d2 = `M${x0},${H + 20} `;
+  for (let x = x0; x <= x1; x += 15) { d1 += `L${x},${solY(x)} `; d2 += `L${x},${solY(x) + 22} `; }
+  d1 += `L${x1},${H + 20}Z`; d2 += `L${x1},${H + 20}Z`;
+  el('path', { d: d1, fill: dessus }, gSol); el('path', { d: d2, fill: dessous }, gSol);
+  el('path', { d: d1, fill: 'none', ...trait() }, gSol);
+}
+// mer d'abord (sous les deux rives)
+const gMer = el('g', {}, gSol);
+el('rect', { x: MER0 - 60, y: EAU, width: MER1 - MER0 + 120, height: 120, fill: '#2f6fb3' }, gMer);
+const gVagues = el('g', {}, gMer);
+let dv = `M${MER0 - 300},${EAU} `;
+for (let x = MER0 - 300; x < MER1 + 300; x += 40) dv += `q10,-12 20,0 q10,12 20,0 `;
+el('path', { d: dv, fill: 'none', stroke: '#9fd8ff', 'stroke-width': 5, 'stroke-linecap': 'round' }, gVagues);
+for (let i = 0; i < 26; i++) { const x = MER0 + rnd() * (MER1 - MER0), y = EAU + 25 + rnd() * 60; el('path', { d: `M${x},${y} q8,-6 16,0`, fill: 'none', stroke: '#bfe6ff', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: .7 }, gMer); }
+terre(-200, MER0, '#eaf0ff', '#2b3463');
+terre(MER1, FIN + 600, '#f1d79b', '#c99a5b');
+
+// ---------- bâtiments ----------
+function fenetre(g, x, y, w, h) {
+  el('rect', { x: x - 4, y: y - 4, width: w + 8, height: h + 8, fill: '#ffd75e', filter: 'url(#lueur)', opacity: .8 }, g);
+  el('rect', { x, y, width: w, height: h, rx: 3, fill: '#ffe48a', ...trait({ 'stroke-width': 3.5 }) }, g);
+}
+function panneau(g, texte, y) {
+  const w = texte.length * 10.5 + 30;
+  el('line', { x1: 0, y1: y + 14, x2: 0, y2: y + 40, ...trait({ 'stroke-width': 5 }), stroke: '#6b4a2b' }, g);
+  el('rect', { x: -w / 2, y: y - 18, width: w, height: 34, rx: 8, fill: '#f6dca6', ...trait() }, g);
+  el('text', { x: 0, y: y + 6, 'text-anchor': 'middle', 'font-size': 17, fill: O }, g).textContent = texte;
+}
+function neigeToit(g, d) { el('path', { d, fill: '#f3f6ff', ...trait({ 'stroke-width': 3.5 }) }, g); }
+const LIEUX = [];
+function lieu(x, nom, dessin, hPanneau) {
+  const g = el('g', { transform: `translate(${x},${x > MER0 && x < MER1 ? EAU : solY(x) + 4})` }, gSol);
+  dessin(g); panneau(g, nom, -hPanneau); LIEUX.push({ x, nom });
+}
+lieu(420, '🎓 Campus', g => {
+  el('rect', { x: -120, y: -150, width: 240, height: 150, fill: '#d9dff7', ...trait() }, g);
+  el('rect', { x: 40, y: -150, width: 80, height: 150, fill: O, opacity: .14 }, g);
+  el('path', { d: 'M-140,-150 L0,-215 L140,-150Z', fill: '#6f7fd0', ...trait() }, g);
+  neigeToit(g, 'M-140,-150 L0,-215 L140,-150 L118,-150 Q90,-162 60,-160 Q20,-178 -10,-170 Q-60,-160 -100,-162 Q-120,-156 -140,-150Z');
+  for (let i = -2; i <= 2; i++) el('rect', { x: i * 44 - 7, y: -140, width: 14, height: 140, fill: '#f4f6ff', ...trait({ 'stroke-width': 3.5 }) }, g);
+  for (const x of [-100, -56, 32, 76]) fenetre(g, x, -118, 24, 30), fenetre(g, x, -64, 24, 30);
+  el('rect', { x: -16, y: -56, width: 32, height: 56, rx: 4, fill: '#5a3b2e', ...trait() }, g);
+}, 250);
+lieu(1000, '🛒 Commerces & pharmacie', g => {
+  el('rect', { x: -90, y: -110, width: 180, height: 110, fill: '#f4c9d6', ...trait() }, g);
+  for (let i = 0; i < 6; i++) el('rect', { x: -100 + i * 33.3, y: -128, width: 33.3, height: 30, fill: i % 2 ? '#fff' : '#ff6b6b' }, g);
+  let dA = 'M-100,-98 '; for (let i = 0; i < 6; i++) dA += `a16.6,12 0 0 0 33.3,0 `;
+  el('path', { d: dA + 'L100,-128 L-100,-128Z', fill: 'none', ...trait() }, g);
+  fenetre(g, -70, -80, 70, 46); el('rect', { x: 20, y: -70, width: 40, height: 70, rx: 4, fill: '#5a3b2e', ...trait() }, g);
+  el('line', { x1: 120, y1: 0, x2: 120, y2: -150, ...trait({ 'stroke-width': 6 }) }, g);
+  el('circle', { cx: 120, cy: -160, r: 24, fill: '#fff', ...trait() }, g);
+  el('path', { d: 'M114,-176 h12 v10 h10 v12 h-10 v10 h-12 v-10 h-10 v-12 h10Z', fill: '#2fbf6a', ...trait({ 'stroke-width': 2.5 }) }, g);
+}, 200);
+lieu(1580, '🏛️ Mairie', g => {
+  el('rect', { x: -95, y: -125, width: 190, height: 125, fill: '#e8e2f6', ...trait() }, g);
+  el('path', { d: 'M-50,-125 A50,50 0 0 1 50,-125Z', fill: '#8fa3e6', ...trait() }, g);
+  neigeToit(g, 'M-50,-125 A50,50 0 0 1 50,-125 Q30,-150 0,-152 Q-30,-150 -50,-125Z');
+  el('circle', { cx: 0, cy: -95, r: 16, fill: '#fff', ...trait({ 'stroke-width': 3.5 }) }, g);
+  el('path', { d: 'M0,-95 v-10 M0,-95 h7', ...trait({ 'stroke-width': 3 }) }, g);
+  for (const x of [-75, -40, 22, 57]) fenetre(g, x, -60, 20, 30);
+  el('line', { x1: 0, y1: -175, x2: 0, y2: -240, ...trait({ 'stroke-width': 4 }) }, g);
+  el('path', { d: 'M0,-240 q20,-8 40,0 t40,0 v26 q-20,8 -40,0 t-40,0Z', fill: '#ff5d6c', ...trait({ 'stroke-width': 3.5 }) }, g);
+}, 290);
+lieu(2160, '📦 Local de tri (asso)', g => {
+  el('rect', { x: -95, y: -100, width: 190, height: 100, fill: '#c99a6b', ...trait() }, g);
+  el('path', { d: 'M-110,-100 L0,-150 L110,-100Z', fill: '#8b5e3c', ...trait() }, g);
+  neigeToit(g, 'M-110,-100 L0,-150 L110,-100 Q60,-112 20,-110 Q-30,-120 -110,-100Z');
+  el('rect', { x: -40, y: -75, width: 80, height: 75, fill: '#3a2a30', ...trait() }, g);
+  fenetre(g, -30, -68, 60, 18);
+  for (const [x, y] of [[120, -36], [158, -36], [139, -72], [-150, -36], [-188, -36]]) {
+    el('rect', { x, y, width: 36, height: 36, rx: 3, fill: '#e0b07a', ...trait({ 'stroke-width': 3.5 }) }, g);
+    el('line', { x1: x + 18, y1: y, x2: x + 18, y2: y + 12, stroke: '#a8743f', 'stroke-width': 5 }, g);
+  }
+}, 200);
+lieu(2780, '🚚 Transporteur', g => {
+  el('rect', { x: -130, y: -120, width: 180, height: 90, rx: 6, fill: '#f3f3f8', ...trait() }, g);
+  el('text', { x: -40, y: -68, 'text-anchor': 'middle', 'font-size': 18, fill: '#ff7a59' }, g).textContent = 'KITS SOLIDAIRES';
+  el('path', { d: 'M55,-30 V-100 H105 L135,-65 V-30Z', fill: '#ff7a59', ...trait() }, g);
+  el('path', { d: 'M65,-92 H100 L120,-68 H65Z', fill: '#bfe6ff', ...trait({ 'stroke-width': 3.5 }) }, g);
+  for (const x of [-90, -10, 100]) { el('circle', { cx: x, cy: -22, r: 20, fill: '#2a2540', ...trait() }, g); el('circle', { cx: x, cy: -22, r: 7, fill: '#cfd3e6' }, g); }
+}, 175);
+lieu(3270, '⚓ Port de départ', g => {
+  el('rect', { x: -10, y: -260, width: 18, height: 260, fill: '#ffcf5c', ...trait() }, g);
+  el('rect', { x: -10, y: -268, width: 190, height: 18, fill: '#ffcf5c', ...trait() }, g);
+  el('line', { x1: 150, y1: -250, x2: 150, y2: -150, ...trait({ 'stroke-width': 3 }) }, g);
+  el('rect', { x: 118, y: -150, width: 64, height: 34, fill: '#5bb6c9', ...trait({ 'stroke-width': 3.5 }) }, g);
+  for (const [x, y, c] of [[-150, -40, '#e8676b'], [-90, -40, '#ffcf5c'], [-120, -80, '#5bb6c9']]) el('rect', { x, y, width: 60, height: 40, fill: c, ...trait({ 'stroke-width': 3.5 }) }, g);
+}, 310);
+let navire;
+lieu(3750, '🚢 Traversée', g => {
+  navire = el('g', {}, g);
+  el('path', { d: 'M-150,-50 H150 L120,10 H-125Z', fill: '#d9534f', ...trait() }, navire);
+  el('path', { d: 'M-150,-50 H150 L144,-38 H-145Z', fill: '#fff' }, navire);
+  el('rect', { x: -120, y: -110, width: 70, height: 60, fill: '#f4f1ea', ...trait() }, navire);
+  fenetre(navire, -108, -98, 18, 16); fenetre(navire, -82, -98, 18, 16);
+  el('rect', { x: -100, y: -150, width: 22, height: 40, fill: '#2a2540', ...trait() }, navire);
+  for (const [x, y, c] of [[-30, -90, '#5bb6c9'], [30, -90, '#ffcf5c'], [0, -130, '#e8676b'], [60, -130, '#7fd18b']]) el('rect', { x, y, width: 58, height: 40, fill: c, ...trait({ 'stroke-width': 3.5 }) }, navire);
+}, 190);
+lieu(4330, '🛂 Douane', g => {
+  el('rect', { x: -40, y: -90, width: 80, height: 90, fill: '#dfe6ff', ...trait() }, g);
+  el('rect', { x: -52, y: -104, width: 104, height: 16, fill: '#4f7fe0', ...trait() }, g);
+  fenetre(g, -24, -70, 48, 30);
+  el('rect', { x: 50, y: -60, width: 14, height: 60, fill: '#888899', ...trait() }, g);
+  const b = el('g', { transform: 'rotate(-8 57 -50)' }, g);
+  for (let i = 0; i < 6; i++) el('rect', { x: 57 + i * 26, y: -58, width: 26, height: 14, fill: i % 2 ? '#fff' : '#ff5d6c' }, b);
+  el('rect', { x: 57, y: -58, width: 156, height: 14, fill: 'none', ...trait({ 'stroke-width': 3.5 }) }, b);
+}, 160);
+function palmier(g, x, h, sens) {
+  const p = el('g', { transform: `translate(${x},0)` }, g);
+  const d = `M0,0 Q${sens * 10},${-h * .5} ${sens * 34},${-h}`;
+  el('path', { d, fill: 'none', stroke: O, 'stroke-width': 20, 'stroke-linecap': 'round' }, p);
+  el('path', { d, fill: 'none', stroke: '#9a6a3c', 'stroke-width': 12, 'stroke-linecap': 'round' }, p);
+  for (let i = 0; i < 6; i++) {
+    const a = -Math.PI + i * Math.PI / 5, ex = Math.cos(a) * 70, ey = Math.sin(a) * 30 + 28;
+    el('path', { d: `M0,0 Q${ex * .5},${ey - 38} ${ex},${ey} Q${ex * .45},${ey - 18} 0,0Z`, fill: i % 2 ? '#3fae5a' : '#2f8f48', ...trait({ 'stroke-width': 3.5 }), transform: `translate(${sens * 34},${-h})` }, p);
+  }
+}
+lieu(4900, '🏫 École partenaire', g => {
+  palmier(g, -170, 190, 1); palmier(g, 175, 160, -1);
+  el('rect', { x: -110, y: -125, width: 220, height: 125, fill: '#ffd77a', ...trait() }, g);
+  el('rect', { x: 50, y: -125, width: 60, height: 125, fill: O, opacity: .12 }, g);
+  el('path', { d: 'M-128,-125 L0,-180 L128,-125Z', fill: '#e0624f', ...trait() }, g);
+  el('rect', { x: -20, y: -215, width: 40, height: 45, fill: '#fff4d0', ...trait() }, g);
+  el('path', { d: 'M-28,-215 L0,-240 L28,-215Z', fill: '#e0624f', ...trait() }, g);
+  el('circle', { cx: 0, cy: -195, r: 9, fill: '#ffcf5c', ...trait({ 'stroke-width': 3 }) }, g);
+  for (const x of [-90, -50, 25, 65]) fenetre(g, x, -95, 26, 30);
+  el('rect', { x: -18, y: -60, width: 36, height: 60, rx: 4, fill: '#5a3b2e', ...trait() }, g);
+}, 290);
+
+// ---------- premier plan (1.35) ----------
+for (let x = -100; x < FIN * 1.35 + 1800; x += 260 + rnd() * 260) {
+  const chaud = x / 1.35 > MER1 - 200, r = 60 + rnd() * 50;
+  if (x / 1.35 > MER0 && x / 1.35 < MER1 - 200) continue;
+  el('ellipse', { cx: x, cy: H + 18, rx: r * 1.4, ry: r * .75, fill: chaud ? '#3f9a52' : '#f4f6ff', ...trait() }, gDevant);
+  el('ellipse', { cx: x + r * .5, cy: H + 30, rx: r * .7, ry: r * .45, fill: chaud ? '#2f7f42' : '#d5dcf5' }, gDevant);
+}
+
+// ---------- le carton voyageur ----------
+const radeau = el('g', {}, gPerso);
+el('path', { d: 'M-48,0 H48 L38,16 H-38Z', fill: '#9a6a3c', ...trait() }, radeau);
+const perso = el('g', {}, gPerso);
+const jambes = el('g', {}, perso);
+const jG = el('line', { x1: -10, y1: -4, x2: -14, y2: 10, ...trait({ 'stroke-width': 5 }) }, jambes);
+const jD = el('line', { x1: 10, y1: -4, x2: 14, y2: 10, ...trait({ 'stroke-width': 5 }) }, jambes);
+el('rect', { x: -28, y: -50, width: 56, height: 46, rx: 4, fill: '#e0b07a', ...trait() }, perso);
+el('path', { d: 'M-28,-50 L-36,-60 M28,-50 L36,-60', ...trait({ 'stroke-width': 4 }) }, perso);
+el('rect', { x: -5, y: -50, width: 10, height: 18, fill: '#a8743f' }, perso);
+el('ellipse', { cx: -9, cy: -26, rx: 3.5, ry: 5, fill: O }, perso); el('ellipse', { cx: 9, cy: -26, rx: 3.5, ry: 5, fill: O }, perso);
+el('ellipse', { cx: -18, cy: -17, rx: 5, ry: 3, fill: '#ff8fa3', opacity: .8 }, perso); el('ellipse', { cx: 18, cy: -17, rx: 5, ry: 3, fill: '#ff8fa3', opacity: .8 }, perso);
+el('path', { d: 'M-5,-17 Q0,-12 5,-17', fill: 'none', ...trait({ 'stroke-width': 3 }) }, perso);
+
+// ---------- neige (écran) ----------
+const flocons = [];
+for (let i = 0; i < 80; i++) flocons.push({ e: el('circle', { r: 1.5 + rnd() * 2.5, fill: '#fff', opacity: .9 }, gNeige), x: rnd(), y: rnd() * H, v: 20 + rnd() * 40, o: rnd() * 6 });
+
+// ---------- défilement ----------
+let camX = 0, cible = 0, auto = true, dernier = performance.now(), glisse = null;
+const btn = document.getElementById('lecture');
+const majBtn = () => btn.textContent = auto ? '⏸ Pause' : '▶ Avancer';
+btn.onclick = () => { auto = !auto; majBtn(); };
+const stop = () => { auto = false; majBtn(); };
+addEventListener('wheel', e => { cible += (e.deltaY + e.deltaX) * .9; stop(); }, { passive: true });
+addEventListener('keydown', e => { if (e.key === 'ArrowRight') { cible += 120; stop(); } if (e.key === 'ArrowLeft') { cible -= 120; stop(); } });
+svg.addEventListener('pointerdown', e => { glisse = { x: e.clientX, c: cible }; stop(); });
+addEventListener('pointermove', e => { if (glisse) cible = glisse.c - (e.clientX - glisse.x) * (H / innerHeight); });
+addEventListener('pointerup', () => glisse = null);
+function taille() { W = innerWidth / innerHeight * H; svg.setAttribute('viewBox', `0 0 ${W} ${H}`); }
+taille(); addEventListener('resize', taille);
+
+function boucle(now) {
+  const dt = Math.min((now - dernier) / 1000, .05); dernier = now; const t = now / 1000;
+  if (auto) cible += 90 * dt;
+  cible = Math.max(0, Math.min(FIN - W * .55, cible));
+  if (auto && cible >= FIN - W * .55 - 1) { auto = false; majBtn(); }
+  const avant = camX; camX += (cible - camX) * Math.min(1, dt * 6);
+  const vitesse = Math.abs(camX - avant) / Math.max(dt, .001);
+  gCiel.setAttribute('transform', `translate(${-camX * .04},0)`);
+  gLoin.setAttribute('transform', `translate(${-camX * .25},0)`);
+  gMilieu.setAttribute('transform', `translate(${-camX * .55},0)`);
+  gSol.setAttribute('transform', `translate(${-camX},0)`);
+  gDevant.setAttribute('transform', `translate(${-camX * 1.35},0)`);
+  gVagues.setAttribute('transform', `translate(${Math.sin(t * 1.2) * 14},${Math.sin(t * 2) * 2})`);
+  if (navire) navire.setAttribute('transform', `translate(0,${Math.sin(t * 1.6) * 4}) rotate(${Math.sin(t * 1.1) * 1.5})`);
+  // carton
+  const px = W * .3, wx = camX + px, enMer = wx > MER0 + 30 && wx < MER1 - 30;
+  const y = enMer ? EAU - 4 + Math.sin(t * 2.2) * 3 : solY(wx) + 2;
+  const pas = vitesse > 15 ? Math.sin(t * 14) : 0;
+  perso.setAttribute('transform', `translate(${px},${y - (enMer ? 14 : Math.abs(pas) * 5)}) rotate(${enMer ? Math.sin(t * 2) * 4 : pas * 3})`);
+  jG.setAttribute('x2', -14 + pas * 8); jD.setAttribute('x2', 14 - pas * 8);
+  jambes.style.display = enMer ? 'none' : '';
+  radeau.style.display = enMer ? '' : 'none';
+  radeau.setAttribute('transform', `translate(${px},${y - 6}) rotate(${Math.sin(t * 2) * 4})`);
+  // neige qui s'arrête à la mer
+  const op = Math.max(0, Math.min(1, (MER0 + 200 - camX - W * .5) / 500));
+  gNeige.setAttribute('opacity', op);
+  for (const f of flocons) {
+    f.y += f.v * dt; if (f.y > H) f.y = -5;
+    const fx = ((f.x * W * 1.2 + Math.sin(t + f.o) * 20 - camX * .3) % (W * 1.2) + W * 1.2) % (W * 1.2) - W * .1;
+    f.e.setAttribute('cx', fx); f.e.setAttribute('cy', f.y);
+  }
+  requestAnimationFrame(boucle);
+}
+requestAnimationFrame(boucle);
+</script>
+</body>
+</html>

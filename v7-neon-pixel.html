@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Carte · Néon pixel art</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="commun.css">
+<style>
+  body { background: #0b0420; cursor: grab; }
+  body:active { cursor: grabbing; }
+  #c { width: 100vw; height: 100vh; image-rendering: pixelated; }
+  #crt { position: fixed; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(180deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px),
+                radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.55) 100%); }
+  .cartouche { background: rgba(20, 8, 45, .85); color: #ffe9ff; font-family: Consolas, "Courier New", monospace; }
+  .cartouche a { color: #ff7ad9; }
+  .cartouche button { background: #ff2fb8; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="crt"></div>
+<div class="cartouche">
+  <a href="index.html">← Galerie</a>
+  <h1>7 · Néon pixel art</h1>
+  <p>Petite résolution agrandie (pixels visibles), dégradés tramés, soleil rayé, ville en néon, lignes d'écran cathodique. Défilement façon jeu rétro, jusqu'aux palmiers de l'école partenaire.<br>
+  Molette, glisser ou flèches : avancer / reculer.</p>
+  <button id="lecture">⏸ Pause</button>
+</div>
+<script>
+if (location.hash === '#vignette') document.body.classList.add('embed');
+const H = 200, SOL = 150, FIN = 3300, MER0 = 2050, MER1 = 2500;
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let W = 356;
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const rnd = mulberry(3);
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => v / 16);
+const ROSE = '#ff2fb8', CYAN = '#2ef2ff', VIOLET = '#a26bff', JAUNE = '#ffd23f', ORANGE = '#ff8a3d', VERT = '#3dff8a';
+
+// ---------- police 3x5 ----------
+const F = { A: '010101111101101', C: '011100100100011', D: '110101101101110', E: '111100110100111', H: '101101111101101', I: '111010010010111',
+  K: '101101110101101', L: '100100100100111', M: '101111111101101', N: '110101101101101', O: '010101101101010', P: '110101110100100',
+  R: '110101110101101', S: '011100010001110', T: '111010010010010', U: '101101101101111', ' ': '000000000000000', '&': '010101010101011' };
+function texte(c, s, x, y, col, glow = true) {
+  const w = s.length * 4 - 1;
+  const ecrire = (dx, dy, cc, a) => { c.globalAlpha = a; c.fillStyle = cc; for (let i = 0; i < s.length; i++) { const g = F[s[i]] || F[' ']; for (let k = 0; k < 15; k++) if (g[k] === '1') c.fillRect(x + i * 4 + (k % 3) + dx, y + Math.floor(k / 3) + dy, 1, 1); } };
+  if (glow) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) ecrire(dx, dy, col, .35);
+  ecrire(0, 0, '#ffffff', 1); ecrire(0, 0, col, .45); c.globalAlpha = 1; return w;
+}
+function calque(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }
+const hex = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16));
+
+// ---------- ciel tramé ----------
+const BANDES = ['#0b0420', '#160737', '#24094f', '#3a0d66', '#5a1477', '#86207f', '#b42d80', '#e04a7c', '#ff7a72'];
+const [ciel, cc] = calque(1, SOL);
+function cielPix() {
+  const [c, x] = calque(4, SOL), im = x.createImageData(4, SOL);
+  for (let y = 0; y < SOL; y++) for (let X = 0; X < 4; X++) {
+    const t = Math.pow(y / SOL, 1.6) * (BANDES.length - 1), i = Math.floor(t), f = t - i;
+    const col = hex(BANDES[Math.min(BANDES.length - 1, i + (f > BAYER[(y % 4) * 4 + X] ? 1 : 0))]);
+    im.data.set([...col, 255], (y * 4 + X) * 4);
+  }
+  x.putImageData(im, 0, 0); return c;
+}
+const cielMotif = ctx.createPattern(cielPix(), 'repeat');
+const etoiles = Array.from({ length: 70 }, () => [rnd() * 900, rnd() * 80, rnd() * 6]);
+
+// ---------- soleil ----------
+const [soleil, sx] = calque(72, 72);
+for (let y = 0; y < 72; y++) for (let x = 0; x < 72; x++) {
+  const dx = x - 35.5, dy = y - 35.5; if (dx * dx + dy * dy > 35 * 35) continue;
+  if (y > 36 && (y % 7) < 1 + (y - 36) / 9) continue;
+  const t = y / 72, col = t < .5 ? (t + BAYER[(y % 4) * 4 + x % 4] * .25 < .3 ? '#ffe45c' : '#ffb347') : (t + BAYER[(y % 4) * 4 + x % 4] * .25 < .75 ? '#ff7a5c' : '#ff3f8f');
+  sx.fillStyle = col; sx.fillRect(x, y, 1, 1);
+}
+
+// ---------- villes (bandes horizontales répétées) ----------
+function ville(largeur, base, hmin, hmax, fond, neons, densite) {
+  const [c, x] = calque(largeur, SOL);
+  let px = 0;
+  while (px < largeur) {
+    const w = 10 + Math.floor(rnd() * 18), h = hmin + Math.floor(rnd() * (hmax - hmin));
+    x.fillStyle = fond; x.fillRect(px, base - h, w, h);
+    const n = neons[Math.floor(rnd() * neons.length)];
+    x.fillStyle = n; x.fillRect(px, base - h, w, 1);
+    if (rnd() < .4) { x.fillRect(px + Math.floor(w / 2), base - h - 4, 1, 4); }
+    for (let yy = base - h + 3; yy < base - 2; yy += 3) for (let xx = px + 2; xx < px + w - 2; xx += 3) if (rnd() < densite) { x.fillStyle = rnd() < .8 ? n : '#fff2b0'; x.fillRect(xx, yy, 1, 1); }
+    px += w + Math.floor(rnd() * 3);
+  }
+  return c;
+}
+const villeLoin = ville(700, SOL - 6, 18, 55, '#1d0a3a', ['#6b2fb0', '#a03fb0'], .18);
+const villeMilieu = ville(900, SOL - 3, 20, 60, '#1a0838', ['#7a2a8a', '#2a6a9a', '#5a3a9a'], .14);
+
+// ---------- lieux ----------
+const LIEUX = [];
+function lieu(x, nom, col, dessin) { const [c, g] = calque(110, SOL); dessin(g, col); LIEUX.push({ x, nom, col, c }); }
+function bat(g, x, w, h, col, fen = .5) {
+  g.fillStyle = '#100626'; g.fillRect(x, SOL - h, w, h);
+  g.fillStyle = col; g.fillRect(x, SOL - h, w, 1); g.fillRect(x, SOL - h, 1, h); g.fillRect(x + w - 1, SOL - h, 1, h);
+  for (let y = SOL - h + 4; y < SOL - 6; y += 5) for (let xx = x + 3; xx < x + w - 4; xx += 5) if (rnd() < fen) { g.fillStyle = rnd() < .85 ? col : '#fff4c0'; g.fillRect(xx, y, 2, 2); }
+}
+lieu(150, 'CAMPUS', VIOLET, (g, c) => { bat(g, 25, 60, 45, c); bat(g, 35, 14, 70, c); g.fillStyle = c; for (let i = 0; i < 5; i++) g.fillRect(50 + i * 7, SOL - 30, 2, 30); });
+lieu(450, 'COMMERCES', ROSE, (g, c) => { bat(g, 20, 34, 30, c); bat(g, 58, 34, 36, c); for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#fff' : ROSE; g.fillRect(20 + i * 4, SOL - 22, 4, 3); } g.fillStyle = VERT; g.fillRect(70, SOL - 52, 7, 2); g.fillRect(72, SOL - 54, 3, 6); });
+lieu(750, 'MAIRIE', CYAN, (g, c) => { bat(g, 22, 66, 38, c); g.fillStyle = c; for (let a = 0; a < 3.15; a += .08) g.fillRect(55 + Math.round(Math.cos(a) * 14), SOL - 38 - Math.round(Math.sin(a) * 14), 1, 1); g.fillRect(55, SOL - 64, 1, 12); g.fillStyle = ROSE; g.fillRect(56, SOL - 64, 8, 4); });
+lieu(1050, 'LOCAL DE TRI', JAUNE, (g, c) => { bat(g, 20, 54, 32, c, .3); for (const [x, y] of [[80, 0], [87, 0], [83, 6], [94, 0]]) { g.fillStyle = '#c98a3f'; g.fillRect(x, SOL - 6 - y, 6, 6); g.fillStyle = JAUNE; g.fillRect(x, SOL - 6 - y, 6, 1); g.fillRect(x + 2, SOL - 6 - y, 2, 2); } });
+lieu(1350, 'TRANSPORT', ORANGE, (g, c) => { bat(g, 15, 40, 34, c, .3); g.fillStyle = '#e8e8ff'; g.fillRect(60, SOL - 20, 30, 14); g.fillStyle = ORANGE; g.fillRect(90, SOL - 16, 12, 10); g.fillStyle = '#7ff'; g.fillRect(96, SOL - 15, 5, 4); g.fillStyle = '#222'; for (const x of [64, 82, 96]) g.fillRect(x, SOL - 6, 5, 5); texte(g, 'KITS', 67, SOL - 16, ROSE, false); });
+lieu(1700, 'PORT', CYAN, (g, c) => { g.fillStyle = c; g.fillRect(30, SOL - 70, 2, 70); g.fillRect(30, SOL - 70, 50, 2); g.fillRect(70, SOL - 68, 1, 22); g.fillStyle = ROSE; g.fillRect(64, SOL - 46, 14, 8); for (const [x, y, k] of [[10, 0, ORANGE], [24, 0, JAUNE], [17, 8, VERT]]) { g.fillStyle = k; g.fillRect(x, SOL - 8 - y, 13, 8); } });
+lieu(2650, 'DOUANE', ROSE, (g, c) => { bat(g, 30, 24, 24, c, .4); for (let i = 0; i < 6; i++) { g.fillStyle = i % 2 ? '#fff' : ROSE; g.fillRect(56 + i * 5, SOL - 14, 5, 2); } });
+lieu(2980, 'ECOLE', JAUNE, (g, c) => { bat(g, 22, 70, 40, c); bat(g, 50, 14, 58, c, .2); g.fillStyle = JAUNE; g.fillRect(56, SOL - 52, 2, 2); });
+
+// palmiers néon (silhouettes)
+function palmier(g, x, h, col) {
+  g.fillStyle = '#0d0420';
+  for (let i = 0; i < h; i++) g.fillRect(x + Math.round(Math.sin(i / h * 1.4) * 5), SOL - i, 2, 1);
+  const tx = x + Math.round(Math.sin(1.4) * 5), ty = SOL - h;
+  for (let a = 0; a < 6; a++) { const ang = Math.PI + a * Math.PI / 5; for (let r = 0; r < 14; r++) g.fillRect(tx + Math.round(Math.cos(ang) * r), ty + Math.round(Math.sin(ang) * r * .5 + r * r * .02), 2, 1); }
+  g.fillStyle = col; g.fillRect(tx, ty, 1, 1);
+}
+const [palmes, pg] = calque(FIN - MER1 + 400, SOL);
+for (let x = 20; x < FIN - MER1 + 380; x += 35 + Math.floor(rnd() * 40)) palmier(pg, x, 30 + Math.floor(rnd() * 25), ROSE);
+
+// sprite du carton
+const SPR = ['..aaaaaa..', '.abbbbbba.', '.abbccbba.', '.abbbbbba.', '.abdbbdba.', '.abbbbbba.', '.abebbeba.', '.aaaaaaaa.'];
+const SPC = { a: '#1a0a2e', b: '#e0a860', c: '#a8743f', d: '#1a0a2e', e: '#ff8fa3' };
+
+// ---------- défilement ----------
+let camX = 0, cible = 0, auto = true, dernier = performance.now(), glisse = null;
+const btn = document.getElementById('lecture');
+const majBtn = () => btn.textContent = auto ? '⏸ Pause' : '▶ Avancer';
+btn.onclick = () => { auto = !auto; majBtn(); };
+const stop = () => { auto = false; majBtn(); };
+addEventListener('wheel', e => { cible += (e.deltaY + e.deltaX) * .35; stop(); }, { passive: true });
+addEventListener('keydown', e => { if (e.key === 'ArrowRight') { cible += 50; stop(); } if (e.key === 'ArrowLeft') { cible -= 50; stop(); } });
+cv.addEventListener('pointerdown', e => { glisse = { x: e.clientX, c: cible }; stop(); });
+addEventListener('pointermove', e => { if (glisse) cible = glisse.c - (e.clientX - glisse.x) * H / innerHeight; });
+addEventListener('pointerup', () => glisse = null);
+function taille() { W = Math.round(innerWidth / innerHeight * H); cv.width = W; cv.height = H; ctx.imageSmoothingEnabled = false; }
+taille(); addEventListener('resize', taille);
+const tuile = (img, off, y) => { const w = img.width; let x = -((off % w) + w) % w; for (; x < W; x += w) ctx.drawImage(img, Math.floor(x), y); };
+
+function boucle(now) {
+  const dt = Math.min((now - dernier) / 1000, .05), t = now / 1000; dernier = now;
+  if (auto) cible += 40 * dt;
+  cible = Math.max(0, Math.min(FIN - W * .5, cible)); if (auto && cible >= FIN - W * .5 - 1) { auto = false; majBtn(); }
+  const avant = camX; camX += (cible - camX) * Math.min(1, dt * 6); const bouge = Math.abs(camX - avant) > .05;
+  const cx = Math.round(camX);
+  ctx.fillStyle = cielMotif; ctx.fillRect(0, 0, W, SOL);
+  for (const [x, y, p] of etoiles) { if (Math.sin(t * 2 + p) > .3) { ctx.fillStyle = '#fff'; ctx.fillRect(Math.floor(((x - cx * .03) % 900 + 900) % 900 * W / 900), Math.floor(y), 1, 1); } }
+  ctx.drawImage(soleil, Math.floor(W * .62 - cx * .02), SOL - 62);
+  tuile(villeLoin, cx * .2, 0);
+  ctx.globalAlpha = Math.max(0, Math.min(1, (MER0 - cx - W * .2) / 250)); tuile(villeMilieu, cx * .45, 0); ctx.globalAlpha = 1;
+  // sol en grille
+  ctx.fillStyle = '#12052a'; ctx.fillRect(0, SOL, W, H - SOL);
+  for (let i = 0; i < 14; i++) { const z = i + ((t * 2) % 1), y = SOL + Math.round(Math.pow(z / 14, 2.2) * (H - SOL)); ctx.fillStyle = i % 2 ? ROSE : '#c02a9a'; ctx.fillRect(0, y, W, 1); }
+  const vx = W / 2;
+  for (let k = -40; k <= 40; k++) {
+    const xb = vx + (k * 28 - ((cx * 1.4) % 28)), x0 = vx + (xb - vx) * .08;
+    ctx.fillStyle = CYAN; for (let y = SOL; y < H; y++) { const f = (y - SOL) / (H - SOL); ctx.fillRect(Math.round(x0 + (xb - x0) * f), y, 1, 1); }
+  }
+  ctx.fillStyle = ROSE; ctx.fillRect(0, SOL, W, 1);
+  // mer : reflets
+  const m0 = MER0 - cx, m1 = MER1 - cx;
+  if (m1 > 0 && m0 < W) {
+    ctx.fillStyle = '#07102e'; ctx.fillRect(Math.max(0, m0), SOL - 6, Math.min(W, m1) - Math.max(0, m0), H - SOL + 6);
+    for (let y = SOL - 4; y < H; y += 3) { const l = 6 + ((y * 7) % 13); for (let x = m0 + ((y * 13 + Math.floor(t * 8)) % 30); x < m1 - l; x += 30) { ctx.fillStyle = y < SOL + 10 ? '#ff7a9a' : CYAN; ctx.fillRect(Math.round(x), y, l, 1); } }
+  }
+  ctx.drawImage(palmes, MER1 - cx, 0);
+  for (const L of LIEUX) {
+    const x = L.x - cx - 55; if (x < -120 || x > W + 10) continue;
+    ctx.drawImage(L.c, x, 0);
+    const w = L.nom.length * 4 + 5, sx0 = Math.round(L.x - cx - w / 2), sy0 = 26;
+    ctx.fillStyle = '#0b0420'; ctx.fillRect(sx0, sy0, w, 11);
+    ctx.fillStyle = L.col; ctx.fillRect(sx0, sy0, w, 1); ctx.fillRect(sx0, sy0 + 10, w, 1); ctx.fillRect(sx0, sy0, 1, 11); ctx.fillRect(sx0 + w - 1, sy0, 1, 11);
+    if (Math.sin(t * 3 + L.x) > -.9) texte(ctx, L.nom, sx0 + 3, sy0 + 3, L.col);
+    ctx.fillStyle = L.col; ctx.globalAlpha = .5; ctx.fillRect(Math.round(L.x - cx), sy0 + 11, 1, 8); ctx.globalAlpha = 1;
+  }
+  // carton
+  const px = Math.round(W * .3), wx = cx + px, enMer = wx > MER0 + 8 && wx < MER1 - 8;
+  const saut = enMer ? Math.round(Math.sin(t * 3)) : (bouge ? Math.abs(Math.round(Math.sin(t * 12) * 2)) : 0);
+  const by = SOL - 9 - saut + (enMer ? 3 : 0);
+  if (enMer) { ctx.fillStyle = '#8a4a2a'; ctx.fillRect(px - 3, SOL - 2, 16, 3); ctx.fillStyle = CYAN; ctx.fillRect(px - 3, SOL - 2, 16, 1); }
+  SPR.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') { ctx.fillStyle = SPC[ch]; ctx.fillRect(px + i, by + j, 1, 1); } }));
+  if (!enMer) { ctx.fillStyle = '#1a0a2e'; const p = bouge && Math.sin(t * 12) > 0; ctx.fillRect(px + (p ? 2 : 3), by + 8, 1, 1); ctx.fillRect(px + (p ? 7 : 6), by + 8, 1, 1); }
+  requestAnimationFrame(boucle);
+}
+requestAnimationFrame(boucle);
+</script>
+</body>
+</html>

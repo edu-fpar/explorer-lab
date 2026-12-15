@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Carto-lab · Excel pour l'humanitaire</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #f6f3ee; color: #2b2340; overflow: auto; }
+  header { padding: 28px 32px 8px; max-width: 1400px; margin: auto; }
+  .retour { color: #7a6a98; text-decoration: none; font-size: 13px; }
+  h1 { margin: 8px 0 6px; font-size: 26px; }
+  header p { margin: 0 0 8px; max-width: 860px; line-height: 1.55; opacity: .85; }
+  .enigme { display: inline-block; margin-top: 6px; background: #fff; border-radius: 12px; padding: 10px 16px; box-shadow: 0 4px 16px rgba(40, 20, 60, .08); font-size: 14px; }
+  .enigme b { color: #e66a3c; }
+  main { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 24px; padding: 20px 32px 40px; max-width: 1400px; margin: auto; }
+  article { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 24px rgba(40, 20, 60, .1); display: flex; flex-direction: column; }
+  .apercu { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #ddd; }
+  .apercu iframe { position: absolute; top: 0; left: 0; width: 200%; height: 200%; border: 0; transform: scale(.5); transform-origin: 0 0; pointer-events: none; }
+  .apercu a { position: absolute; inset: 0; }
+  .texte { padding: 16px 20px 20px; flex: 1; display: flex; flex-direction: column; }
+  h2 { margin: 0 0 6px; font-size: 18px; }
+  .texte p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; }
+  .ouvrir { align-self: flex-start; margin-top: auto; padding: 7px 14px; border-radius: 999px; background: #2b2340; color: #fff; text-decoration: none; font-weight: 600; font-size: 13px; }
+  section { max-width: 1400px; margin: 0 auto; padding: 0 32px 40px; }
+  section h2 { font-size: 17px; margin: 0 0 10px; }
+  table { border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 16px rgba(40, 20, 60, .08); font-size: 13.5px; }
+  th, td { text-align: left; padding: 7px 14px; border-bottom: 1px solid #eee8f3; }
+  th { background: #f3effa; }
+  .qr-page { float: right; display: flex; gap: 12px; align-items: center; background: #fff; border-radius: 14px; padding: 10px 14px 10px 10px; margin: 0 0 12px 20px; box-shadow: 0 4px 16px rgba(40, 20, 60, .08); max-width: 320px; }
+  .qr-image { width: 112px; flex: none; }
+  .qr-image svg { display: block; width: 100%; height: auto; }
+  .qr-texte { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; line-height: 1.35; }
+  .qr-texte span { color: #7a6a98; word-break: break-all; }
+  .qr-texte em { color: #b2461a; font-size: 11.5px; }
+  @media (max-width: 700px) { .qr-page { float: none; margin: 0 0 12px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="qr-page"></div>
+  <a class="retour" href="index.html">← Galerie des ambiances (projet démo)</a>
+  <h1>Excel pour l’humanitaire · cartes à explorer</h1>
+  <p>Une collecte étudiante de kits d’hygiène et de fournitures scolaires, du campus jusqu’aux familles. Sur chaque carte, 12 lieux et 36 découvertes : la <b>motivation</b> de chaque acteur, les <b>risques</b> et les <b>données</b> que le siège doit suivre. Le bouton « i » de chaque découverte montre le travail Excel : tableau, formule, graphique.</p>
+  <div class="enigme">600 kits annoncés · 410 remis aux élèves inscrits · <b>où sont passés les 190 autres ?</b></div>
+  <p style="margin-top:12px">Le contenu est le même sur les trois cartes ; seule l’ambiance change. Chaque carte garde ses propres découvertes.</p>
+</header>
+<main>
+  <article>
+    <div class="apercu"><iframe src="exploration-diorama.html#vignette" loading="lazy"></iframe><a href="exploration-diorama.html"></a></div>
+    <div class="texte">
+      <h2>Diorama low-poly</h2>
+      <p>Deux îles pastel, facettes visibles, objets comme des jouets. La plus douce des trois.</p>
+      <a class="ouvrir" href="exploration-diorama.html">Explorer</a>
+    </div>
+  </article>
+  <article>
+    <div class="apercu"><iframe src="exploration-neon.html#vignette" loading="lazy"></iframe><a href="exploration-neon.html"></a></div>
+    <div class="texte">
+      <h2>Ville néon</h2>
+      <p>La même chaîne dans une ville synthwave de nuit : grille lumineuse, arêtes néon, indices cachés en fil lumineux.</p>
+      <a class="ouvrir" href="exploration-neon.html">Explorer</a>
+    </div>
+  </article>
+  <article>
+    <div class="apercu"><iframe src="exploration-sepia.html#vignette" loading="lazy"></iframe><a href="exploration-sepia.html"></a></div>
+    <div class="texte">
+      <h2>Maquette sépia</h2>
+      <p>Une reconstitution d’archive dans la brume, en plus grand : les lieux sont plus espacés, le fleuve sépare le départ de l’arrivée.</p>
+      <a class="ouvrir" href="exploration-sepia.html">Explorer</a>
+    </div>
+  </article>
+</main>
+<section>
+  <h2>Un interlocuteur, un travail Excel</h2>
+  <table>
+    <tr><th>Travail Excel</th><th>Lieux</th></tr>
+    <tr><td>Calculs simples (somme, moyenne, max, écart entre deux dates)</td><td>campus, douane, port</td></tr>
+    <tr><td>TCD : % du total général</td><td>commerces</td></tr>
+    <tr><td>TCD : évolution en % par rapport à l’année précédente</td><td>mairie</td></tr>
+    <tr><td>TCD : % des colonnes</td><td>local de tri</td></tr>
+    <tr><td>TCD : % des lignes</td><td>familles</td></tr>
+    <tr><td>TCD par tranches</td><td>transporteur</td></tr>
+    <tr><td>RECHERCHEX exacte (rapprocher deux fichiers)</td><td>plateforme de dons, port, école partenaire</td></tr>
+    <tr><td>Comparer deux scénarios de coût</td><td>marché local</td></tr>
+    <tr><td>Choisir les graphiques du tableau de bord</td><td>siège de l’association</td></tr>
+  </table>
+</section>
+<script src="vendor/qrcode.js"></script>
+<script src="qr.js"></script>
+</body>
+</html>

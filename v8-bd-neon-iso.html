@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Carte · BD néon isométrique</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="commun.css">
+<style>
+  body { cursor: grab;
+    background: radial-gradient(circle, rgba(255, 70, 200, .28) 1.2px, transparent 1.8px) 0 0 / 9px 9px,
+                radial-gradient(ellipse at 50% 30%, #4a127a 0%, #1c0838 55%, #0c0420 100%); }
+  body:active { cursor: grabbing; }
+  svg { display: block; width: 100vw; height: 100vh; }
+  #pluie { position: fixed; inset: 0; pointer-events: none; opacity: .5;
+    background: repeating-linear-gradient(103deg, rgba(160, 210, 255, .16) 0 1px, transparent 1px 17px);
+    animation: pluie .35s linear infinite; }
+  @keyframes pluie { to { background-position: -6px 40px; } }
+  .legende { font-family: Impact, "Arial Black", sans-serif; letter-spacing: .04em; }
+  .cartouche { background: #ffe14d; color: #120a20; border: 3px solid #120a20; border-radius: 4px; box-shadow: 6px 6px 0 #120a20; }
+  .cartouche h1 { font-family: Impact, "Arial Black", sans-serif; letter-spacing: .03em; font-weight: 400; text-transform: uppercase; }
+  .cartouche a { color: #c4146f; }
+</style>
+</head>
+<body>
+<svg id="m" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="pluie"></div>
+<div class="cartouche">
+  <a href="index.html">← Galerie</a>
+  <h1>8 · BD néon, vue isométrique</h1>
+  <p>Planche de BD cyberpunk : encrage noir épais, trame de points (<i>halftone</i>) dans les ombres, néons, pluie, récitatifs jaunes. La ville est vue en isométrie, comme un plan qu'on parcourt.<br>
+  Glisser : se déplacer · molette : zoomer.</p>
+</div>
+<script>
+if (location.hash === '#vignette') document.body.classList.add('embed');
+const NS = 'http://www.w3.org/2000/svg', svg = document.getElementById('m');
+const O = '#120a20', ROSE = '#ff2fb8', CYAN = '#2ef2ff', VIOLET = '#b07bff', JAUNE = '#ffe14d', ORANGE = '#ff8a3d';
+function el(tag, at, p) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (p) p.appendChild(e); return e; }
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const rnd = mulberry(11), pick = a => a[Math.floor(rnd() * a.length)];
+const T = 40, N = 16;
+const iso = (x, y, z = 0) => [(x - y) * .866, (x + y) * .5 - z];
+const pts = arr => arr.map(p => iso(...p).map(v => v.toFixed(1)).join(',')).join(' ');
+
+const defs = el('defs', {}, svg);
+const lueur = el('filter', { id: 'lueur', x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs);
+el('feGaussianBlur', { stdDeviation: 3, result: 'b' }, lueur);
+const fm = el('feMerge', {}, lueur); el('feMergeNode', { in: 'b' }, fm); el('feMergeNode', { in: 'SourceGraphic' }, fm);
+for (const [id, r, s] of [['trameL', 1.1, 5], ['trameD', 1.7, 5]]) {
+  const p = el('pattern', { id, width: s, height: s, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(30)' }, defs);
+  el('circle', { cx: s / 2, cy: s / 2, r, fill: '#000', opacity: .55 }, p);
+}
+const monde = el('g', {}, svg);
+
+// ---------- sol, rues, canal ----------
+const rue = i => i % 4 === 0, canal = j => j === 9 || j === 10;
+el('polygon', { points: pts([[0, 0], [N * T, 0], [N * T, N * T], [0, N * T]]), fill: '#1d1244', stroke: O, 'stroke-width': 5 }, monde);
+el('polygon', { points: pts([[0, N * T], [N * T, N * T], [N * T, N * T, -24], [0, N * T, -24]]), fill: '#140b33', stroke: O, 'stroke-width': 4 }, monde);
+el('polygon', { points: pts([[N * T, 0], [N * T, N * T], [N * T, N * T, -24], [N * T, 0, -24]]), fill: '#0d0726', stroke: O, 'stroke-width': 4 }, monde);
+el('polygon', { points: pts([[N * T, 0], [N * T, N * T], [N * T, N * T, -24], [N * T, 0, -24]]), fill: 'url(#trameD)' }, monde);
+for (let i = 0; i < N; i += 4) {
+  el('polygon', { points: pts([[i * T, 0], [(i + 1) * T, 0], [(i + 1) * T, N * T], [i * T, N * T]]), fill: '#2c1f63' }, monde);
+  el('polygon', { points: pts([[0, i * T], [N * T, i * T], [N * T, (i + 1) * T], [0, (i + 1) * T]]), fill: '#2c1f63' }, monde);
+}
+for (let i = 0; i < N; i += 4) {
+  el('polyline', { points: pts([[i * T + T / 2, 0], [i * T + T / 2, N * T]]), fill: 'none', stroke: JAUNE, 'stroke-width': 1.5, 'stroke-dasharray': '8 10', opacity: .6 }, monde);
+  el('polyline', { points: pts([[0, i * T + T / 2], [N * T, i * T + T / 2]]), fill: 'none', stroke: JAUNE, 'stroke-width': 1.5, 'stroke-dasharray': '8 10', opacity: .6 }, monde);
+}
+el('polygon', { points: pts([[0, 9 * T], [N * T, 9 * T], [N * T, 11 * T], [0, 11 * T]]), fill: '#082a66', stroke: O, 'stroke-width': 4 }, monde);
+const reflets = el('g', {}, monde);
+for (let k = 0; k < 40; k++) { const x = rnd() * N * T, y = 9 * T + 6 + rnd() * (2 * T - 12); el('polyline', { points: pts([[x, y], [x + 14 + rnd() * 20, y]]), stroke: pick([CYAN, ROSE]), 'stroke-width': 2, opacity: .7 }, reflets); }
+for (const y of [9 * T, 11 * T]) el('polyline', { points: pts([[0, y], [N * T, y]]), stroke: CYAN, 'stroke-width': 2.5, filter: 'url(#lueur)' }, monde);
+// pont
+el('polygon', { points: pts([[4 * T, 9 * T, 4], [5 * T, 9 * T, 4], [5 * T, 11 * T, 4], [4 * T, 11 * T, 4]]), fill: '#3a2a7a', stroke: O, 'stroke-width': 3 }, monde);
+for (const x of [4 * T, 5 * T]) el('polyline', { points: pts([[x, 9 * T, 10], [x, 11 * T, 10]]), stroke: ROSE, 'stroke-width': 2, filter: 'url(#lueur)' }, monde);
+
+// ---------- immeubles ----------
+const boites = [];
+function boite(i, j, w, d, h, o = {}) { boites.push({ x: i * T + 4, y: j * T + 4, w: w * T - 8, d: d * T - 8, h, ...o }); }
+const LIEUX = [
+  { nom: 'Campus', i: 1, j: 1, w: 2, d: 2, h: 90, c: VIOLET },
+  { nom: 'Commerces & pharmacie', i: 5, j: 1, w: 2, d: 1, h: 45, c: ROSE },
+  { nom: 'Mairie', i: 1, j: 5, w: 2, d: 2, h: 60, c: CYAN },
+  { nom: 'Local de tri (asso)', i: 6, j: 5, w: 2, d: 2, h: 35, c: JAUNE },
+  { nom: 'Transporteur', i: 10, j: 5, w: 2, d: 1, h: 40, c: ORANGE },
+  { nom: 'Port de départ', i: 13, j: 6, w: 2, d: 2, h: 70, c: CYAN },
+  { nom: 'Douane', i: 5, j: 13, w: 1, d: 1, h: 30, c: ROSE },
+  { nom: 'École partenaire', i: 9, j: 13, w: 2, d: 2, h: 55, c: JAUNE },
+];
+const pris = new Set();
+for (const L of LIEUX) { boite(L.i, L.j, L.w, L.d, L.h, { lieu: L, neon: L.c }); for (let a = 0; a < L.w; a++) for (let b = 0; b < L.d; b++) pris.add((L.i + a) + ',' + (L.j + b)); }
+for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+  if (rue(i) || rue(j) || canal(j) || pris.has(i + ',' + j) || rnd() < .18) continue;
+  boite(i, j, 1, 1, 18 + Math.pow(rnd(), 1.8) * 130, { neon: pick([ROSE, CYAN, VIOLET]) });
+}
+boites.sort((a, b) => (a.x + a.w / 2 + a.y + a.d / 2) - (b.x + b.w / 2 + b.y + b.d / 2));
+const legendes = el('g', {}, svg);
+for (const b of boites) {
+  const g = el('g', {}, monde), { x, y, w, d, h } = b;
+  const teinte = b.lieu ? ['#5a3aa8', '#3b2580', '#241551'] : pick([['#4a2f8f', '#33206a', '#1f1447'], ['#3a3590', '#29256b', '#181546'], ['#5a2a85', '#3e1d60', '#26113d']]);
+  const gauche = [[x, y + d, 0], [x + w, y + d, 0], [x + w, y + d, h], [x, y + d, h]];
+  const droite = [[x + w, y, 0], [x + w, y + d, 0], [x + w, y + d, h], [x + w, y, h]];
+  const dessus = [[x, y, h], [x + w, y, h], [x + w, y + d, h], [x, y + d, h]];
+  el('polygon', { points: pts(gauche), fill: teinte[1] }, g);
+  el('polygon', { points: pts(gauche), fill: 'url(#trameL)' }, g);
+  el('polygon', { points: pts(droite), fill: teinte[2] }, g);
+  el('polygon', { points: pts(droite), fill: 'url(#trameD)' }, g);
+  for (let z = 10; z < h - 8; z += 11) {
+    for (let a = 5; a < w - 8; a += 10) if (rnd() < .45) el('polyline', { points: pts([[x + a, y + d, z], [x + a + 5, y + d, z]]), stroke: rnd() < .8 ? b.neon : '#fff4c0', 'stroke-width': 3.2, opacity: .9 }, g);
+    for (let a = 5; a < d - 8; a += 10) if (rnd() < .3) el('polyline', { points: pts([[x + w, y + a, z], [x + w, y + a + 5, z]]), stroke: rnd() < .8 ? b.neon : '#fff4c0', 'stroke-width': 3.2, opacity: .65 }, g);
+  }
+  for (const f of [gauche, droite]) el('polygon', { points: pts(f), fill: 'none', stroke: O, 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, g);
+  el('polygon', { points: pts(dessus), fill: teinte[0], stroke: O, 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, g);
+  el('polygon', { points: pts(dessus.map(([a, c, z]) => [a + (a === x ? 3 : -3), c + (c === y ? 3 : -3), z])), fill: 'none', stroke: b.neon, 'stroke-width': b.lieu ? 2.5 : 1.4, filter: 'url(#lueur)', opacity: b.lieu ? 1 : .8 }, g);
+  if (b.lieu) {
+    const [cx, cy] = iso(x + w / 2, y + d / 2, h);
+    el('line', { x1: cx, y1: cy, x2: cx, y2: cy - 70, stroke: b.neon, 'stroke-width': 2, opacity: .7, filter: 'url(#lueur)' }, g);
+    const txt = b.lieu.nom.toUpperCase(), lw = txt.length * 9.6 + 24;
+    const lg = el('g', { transform: `translate(${cx - lw / 2},${cy - 104}) rotate(-3 ${lw / 2} 16)` }, legendes);
+    el('rect', { x: 4, y: 4, width: lw, height: 32, fill: O }, lg);
+    el('rect', { x: 0, y: 0, width: lw, height: 32, fill: JAUNE, stroke: O, 'stroke-width': 3 }, lg);
+    el('text', { x: lw / 2, y: 23, 'text-anchor': 'middle', 'font-size': 17, fill: O, class: 'legende' }, lg).textContent = txt;
+  }
+}
+svg.appendChild(legendes); monde.after(legendes);
+
+// ---------- itinéraire ----------
+const P = (i, j) => [i * T + T / 2, j * T + T / 2];
+const chemin = [P(4, 3), P(4, 4), P(8, 4), P(8, 6), P(12, 6), P(12, 8), P(4, 8), P(4, 12), P(8, 12), P(8, 14)];
+const route = el('polyline', { points: pts(chemin.map(([a, b]) => [a, b, 2])), fill: 'none', stroke: JAUNE, 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-dasharray': '14 12', filter: 'url(#lueur)' }, monde);
+monde.insertBefore(route, monde.querySelector('g'));
+const carton = el('g', {}, svg); monde.after(carton);
+el('polygon', { points: '-9,-4 0,-9 9,-4 0,1', fill: '#f0c080', stroke: O, 'stroke-width': 2 }, carton);
+el('polygon', { points: '-9,-4 0,1 0,11 -9,6', fill: '#d9a05c', stroke: O, 'stroke-width': 2 }, carton);
+el('polygon', { points: '9,-4 0,1 0,11 9,6', fill: '#b07a3f', stroke: O, 'stroke-width': 2 }, carton);
+
+// ---------- vue : glisser, zoomer ----------
+const [cx0, cy0] = iso(N * T / 2, N * T / 2);
+let vb = { cx: cx0, cy: cy0 - 60, w: 900 }, glisse = null, inactif = 0;
+function majVue() { const h = vb.w * innerHeight / innerWidth; svg.setAttribute('viewBox', `${vb.cx - vb.w / 2} ${vb.cy - h / 2} ${vb.w} ${h}`); }
+svg.addEventListener('pointerdown', e => { glisse = { x: e.clientX, y: e.clientY, cx: vb.cx, cy: vb.cy }; inactif = 0; });
+addEventListener('pointermove', e => { if (!glisse) return; const k = vb.w / innerWidth; vb.cx = glisse.cx - (e.clientX - glisse.x) * k; vb.cy = glisse.cy - (e.clientY - glisse.y) * k; inactif = 0; });
+addEventListener('pointerup', () => glisse = null);
+addEventListener('wheel', e => { vb.w = Math.max(320, Math.min(1500, vb.w * (e.deltaY > 0 ? 1.1 : 1 / 1.1))); inactif = 0; }, { passive: true });
+addEventListener('resize', majVue);
+let pts2 = chemin.map(([a, b]) => iso(a, b, 2)), segs = [], total = 0;
+for (let k = 0; k < pts2.length - 1; k++) { const l = Math.hypot(pts2[k + 1][0] - pts2[k][0], pts2[k + 1][1] - pts2[k][1]); segs.push(l); total += l; }
+let dernier = performance.now();
+function boucle(now) {
+  const dt = Math.min((now - dernier) / 1000, .05), t = now / 1000; dernier = now; inactif += dt;
+  if (inactif > 4 && !glisse) { vb.cx += Math.cos(t * .2) * 12 * dt; vb.cy += Math.sin(t * .15) * 6 * dt; }
+  majVue();
+  route.setAttribute('stroke-dashoffset', -t * 40);
+  reflets.setAttribute('transform', `translate(${Math.sin(t) * 6},0)`);
+  let s = (t * 60) % total, k = 0; while (s > segs[k]) { s -= segs[k]; k++; }
+  const f = s / segs[k], px = pts2[k][0] + (pts2[k + 1][0] - pts2[k][0]) * f, py = pts2[k][1] + (pts2[k + 1][1] - pts2[k][1]) * f;
+  carton.setAttribute('transform', `translate(${px},${py - 8 - Math.abs(Math.sin(t * 8)) * 4})`);
+  requestAnimationFrame(boucle);
+}
+requestAnimationFrame(boucle);
+</script>
+</body>
+</html>

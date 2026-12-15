@@ -1,0 +1,26 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; font-family: "Segoe UI", system-ui, sans-serif; }
+canvas { display: block; }
+
+.cartouche {
+  position: fixed; top: 16px; left: 16px; z-index: 10; max-width: 370px;
+  padding: 12px 16px; border-radius: 14px;
+  background: rgba(255, 255, 255, .8); backdrop-filter: blur(8px);
+  box-shadow: 0 6px 24px rgba(40, 20, 60, .15); color: #2b2340;
+}
+.cartouche a { font-size: 13px; color: #6b4fa0; text-decoration: none; font-weight: 600; }
+.cartouche h1 { margin: 4px 0; font-size: 19px; }
+.cartouche p { margin: 0; font-size: 12.5px; line-height: 1.45; opacity: .85; }
+.cartouche button {
+  margin-top: 8px; border: 0; border-radius: 999px; padding: 5px 12px; cursor: pointer;
+  background: #2b2340; color: #fff; font: 600 12px "Segoe UI", sans-serif;
+}
+
+.etiquette {
+  padding: 4px 10px; border-radius: 999px; background: #fff; color: #2b2340;
+  font: 600 12.5px "Segoe UI", sans-serif; white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .18);
+}
+.etiquette.bois { background: #fff4dc; border: 2px solid #8a6238; border-radius: 8px; color: #5a3d1e; }
+
+body.embed .cartouche { display: none; }

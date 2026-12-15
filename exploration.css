@@ -1,0 +1,155 @@
+/* Exploration : pastilles, bulles, compteurs, panneau « i » */
+.hud {
+  position: fixed; top: 16px; right: 16px; z-index: 12;
+  background: rgba(255, 255, 255, .88); backdrop-filter: blur(8px); border-radius: 14px;
+  padding: 8px 14px; box-shadow: 0 6px 20px rgba(40, 20, 60, .15); color: #2b2340; font: 600 13px "Segoe UI", sans-serif;
+}
+.hud-ligne { display: flex; gap: 14px; align-items: center; justify-content: center; }
+.hud-ligne button { border: 0; background: #efeaf7; border-radius: 999px; width: 24px; height: 24px; cursor: pointer; color: #2b2340; font-weight: 700; }
+.hud-enigme { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-weight: 500; font-size: 12px; }
+.jauge { width: 120px; height: 6px; border-radius: 3px; background: #e6e1ef; overflow: hidden; }
+.jauge i { display: block; height: 100%; background: #ff8a5c; transition: width .6s; }
+
+.pastille-wrap { position: relative; width: 26px; height: 26px; pointer-events: auto; transition: opacity .25s; }
+.pastille-wrap.cache { opacity: 0; pointer-events: none; }
+.pastille {
+  width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; padding: 0;
+  background: radial-gradient(circle, #fff 0 28%, #ffb347 30% 100%); box-shadow: 0 0 0 0 rgba(255, 179, 71, .7);
+  animation: pouls 2s infinite; font-size: 13px; line-height: 22px;
+}
+.trouve .pastille { background: #fff; animation: none; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
+.nouveau .pastille { animation: hop .9s; }
+@keyframes pouls { 70% { box-shadow: 0 0 0 12px rgba(255, 179, 71, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 179, 71, 0); } }
+@keyframes hop { 30% { transform: scale(1.5); } 100% { transform: scale(1); } }
+
+.bulle {
+  display: none; position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%); width: 250px;
+  background: #fff; border-radius: 12px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(30, 20, 50, .22);
+  color: #2b2340; font: 13px/1.45 "Segoe UI", sans-serif; cursor: default;
+}
+.bulle::after { content: ""; position: absolute; bottom: -7px; left: 50%; margin-left: -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: #fff; }
+.ouverte .bulle { display: block; animation: monte .2s ease-out; }
+@keyframes monte { from { opacity: 0; transform: translate(-50%, 6px); } }
+.bulle-dim { font-size: 11px; font-weight: 700; color: #7a6a98; text-transform: uppercase; letter-spacing: .04em; }
+.bulle p { margin: 4px 0 6px; }
+.bulle-pied { display: flex; justify-content: space-between; align-items: center; }
+.bulle-enigme { font-size: 11.5px; font-weight: 700; color: #d9653a; }
+.info { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #2b2340; background: #fff; cursor: pointer;
+  font: italic 700 13px Georgia, serif; color: #2b2340; padding: 0; }
+.info:hover { background: #2b2340; color: #fff; }
+
+.panneau {
+  position: fixed; top: 0; right: 0; bottom: 0; width: min(500px, 100vw); z-index: 20; overflow-y: auto;
+  background: #fff; color: #191919; box-shadow: -10px 0 30px rgba(30, 20, 50, .2); padding: 22px 24px 30px;
+  transform: translateX(105%); transition: transform .3s ease; font: 14px/1.5 "Segoe UI", sans-serif;
+}
+.panneau.ouvert { transform: none; }
+.panneau h2 { margin: 4px 0 14px; font-size: 19px; }
+.panneau p { margin: 10px 0; }
+.panneau-dim { font-size: 11.5px; font-weight: 700; color: #7a6a98; text-transform: uppercase; letter-spacing: .04em; }
+.fermer { position: absolute; top: 14px; right: 14px; border: 0; background: #f1eef6; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; }
+
+.t { margin: 14px 0; }
+.t-titre, .formule-titre, .g figcaption { font-size: 12px; font-weight: 700; color: #7a6a98; margin-bottom: 4px; }
+.t table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.t th { text-align: left; background: #f3f1f6; padding: 5px 7px; font-weight: 600; }
+.t td { padding: 4px 7px; border-bottom: 1px solid #eee; }
+.t td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.t tr.surligne td { background: #fff1e6; color: #b2461a; font-weight: 600; }
+.formule { margin: 14px 0; background: #f6f8f6; border-left: 3px solid #217346; padding: 8px 10px; border-radius: 4px; }
+.formule pre { margin: 0; white-space: pre-wrap; font: 12.5px/1.5 Consolas, "Courier New", monospace; color: #1a4d2e; }
+.chiffres { display: flex; gap: 10px; margin: 14px 0; }
+.chiffres div { flex: 1; background: #f3f1f6; border-radius: 10px; padding: 10px; }
+.chiffres b { display: block; font-size: 22px; }
+.chiffres span { font-size: 12px; color: #666; }
+
+.g { margin: 16px 0; }
+.g svg { width: 100%; height: auto; display: block; }
+.g-axe { font: 10.5px "Segoe UI", sans-serif; fill: #7a6a98; }
+.g-cat { font: 11.5px "Segoe UI", sans-serif; fill: #2b2340; }
+.g-val { font: 600 11.5px "Segoe UI", sans-serif; fill: #2b2340; }
+.g-legende { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: #2b2340; margin-top: 4px; }
+.g-legende i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.g-note { font-size: 12px; color: #7a6a98; margin: 4px 0 0; }
+
+.intro { position: fixed; inset: 0; z-index: 30; display: none; place-items: center; background: rgba(40, 25, 70, .35); backdrop-filter: blur(3px); }
+.intro.ouvert { display: grid; }
+.intro-carte { background: #fff; border-radius: 18px; padding: 26px 30px; max-width: 440px; box-shadow: 0 20px 60px rgba(30, 20, 50, .3); color: #2b2340; text-align: center; }
+.intro-chiffres { font-size: 13px; color: #7a6a98; }
+.intro-carte h2 { margin: 10px 0 12px; font-size: 24px; }
+.intro-carte p { font-size: 14px; line-height: 1.5; margin: 8px 0; }
+.intro-carte button { margin-top: 12px; border: 0; border-radius: 999px; padding: 9px 22px; background: #ff8a5c; color: #fff; font: 700 14px "Segoe UI", sans-serif; cursor: pointer; }
+
+/* total, effet quand une découverte s'ajoute, carnet */
+.hud-total { background: #2b2340; color: #fff; border-radius: 999px; padding: 2px 9px; }
+.hud.flash { animation: flash .9s; }
+@keyframes flash { 25% { box-shadow: 0 0 0 4px #ffb347, 0 6px 20px rgba(40, 20, 60, .15); transform: scale(1.04); } }
+.panneau h3 { margin: 22px 0 6px; font-size: 15px; }
+.panneau h3 small { font-weight: 500; color: #666; }
+.carnet { list-style: none; margin: 0; padding: 0; }
+.carnet button { display: block; width: 100%; text-align: left; border: 0; background: #f6f4f9; border-radius: 8px; padding: 7px 10px; margin: 5px 0;
+  font: 13px/1.4 "Segoe UI", sans-serif; color: #191919; cursor: pointer; }
+.carnet button:hover { background: #ece7f4; }
+.carnet-lieu { display: block; font-size: 11px; font-weight: 700; color: #7a6a98; }
+.panneau .vide { color: #999; font-size: 13px; margin: 4px 0; }
+
+/* La bulle ouverte passe devant les étiquettes des lieux : le moteur 3D réécrit le z-index
+   de chaque élément à chaque image (selon la distance), d'où le !important. */
+.pastille-wrap.ouverte { z-index: 100000 !important; }
+.pastille-wrap:hover { z-index: 99999 !important; }
+
+/* ---------- thème néon ---------- */
+.theme-neon .hud { background: rgba(16, 8, 38, .86); color: #f3e9ff; border: 1.5px solid #ff2fb8; box-shadow: 0 0 14px rgba(255, 47, 184, .55); }
+.theme-neon .hud-ligne button { background: #2a1650; color: #f3e9ff; }
+.theme-neon .hud-total { background: #ff2fb8; }
+.theme-neon .jauge { background: #2a1650; }
+.theme-neon .jauge i { background: linear-gradient(90deg, #ff2fb8, #ffd23f); }
+.theme-neon .pastille { border-color: #2ef2ff; background: radial-gradient(circle, #fff 0 26%, #ff2fb8 30% 100%); animation-name: poulsNeon; }
+.theme-neon .trouve .pastille { background: #160a2e; border-color: #2ef2ff; box-shadow: 0 0 10px #2ef2ff; }
+@keyframes poulsNeon { 0% { box-shadow: 0 0 0 0 rgba(255, 47, 184, .9); } 70% { box-shadow: 0 0 0 14px rgba(255, 47, 184, 0); } }
+.theme-neon .bulle { background: #160a2e; color: #f3e9ff; border: 1.5px solid #2ef2ff; box-shadow: 0 0 16px rgba(46, 242, 255, .45); }
+.theme-neon .bulle::after { border-top-color: #2ef2ff; }
+.theme-neon .bulle-dim { color: #2ef2ff; }
+.theme-neon .bulle-enigme { color: #ffd23f; }
+.theme-neon .info { background: #160a2e; color: #f3e9ff; border-color: #ff2fb8; }
+.theme-neon .info:hover { background: #ff2fb8; }
+.theme-neon .panneau { border-left: 3px solid #ff2fb8; box-shadow: -6px 0 30px rgba(255, 47, 184, .35); }
+.theme-neon .intro { background: rgba(10, 4, 26, .6); }
+.theme-neon .intro-carte { background: #160a2e; color: #f3e9ff; border: 1.5px solid #ff2fb8; box-shadow: 0 0 30px rgba(255, 47, 184, .5); }
+.theme-neon .intro-chiffres { color: #2ef2ff; }
+.theme-neon .intro-carte button { background: #ff2fb8; }
+
+/* ---------- thème sépia (archive) ---------- */
+.theme-sepia .hud, .theme-sepia .bulle, .theme-sepia .panneau, .theme-sepia .intro-carte { font-family: Georgia, "Times New Roman", serif; }
+.theme-sepia .hud { background: rgba(244, 239, 228, .92); color: #3a2e22; border: 1px solid #6b5a46; border-radius: 3px; box-shadow: 0 3px 10px rgba(60, 45, 30, .25); }
+.theme-sepia .hud-ligne button { background: #e6dccb; color: #3a2e22; }
+.theme-sepia .hud-total { background: #4e3d2f; }
+.theme-sepia .jauge { background: #e0d6c4; }
+.theme-sepia .jauge i { background: #a8452a; }
+.theme-sepia .pastille { border-color: #f4efe4; background: radial-gradient(circle, #f4efe4 0 26%, #a8452a 30% 100%); animation-name: poulsSepia; }
+.theme-sepia .trouve .pastille { background: #f4efe4; border-color: #6b5a46; }
+@keyframes poulsSepia { 0% { box-shadow: 0 0 0 0 rgba(168, 69, 42, .7); } 70% { box-shadow: 0 0 0 12px rgba(168, 69, 42, 0); } }
+.theme-sepia .bulle { background: #f8f4ea; color: #3a2e22; border: 1px solid #6b5a46; border-radius: 3px; }
+.theme-sepia .bulle::after { border-top-color: #6b5a46; }
+.theme-sepia .bulle-dim, .theme-sepia .panneau-dim, .theme-sepia .carnet-lieu { color: #7d6a54; }
+.theme-sepia .bulle-enigme { color: #a8452a; }
+.theme-sepia .info { border-color: #4e3d2f; color: #4e3d2f; background: #f8f4ea; }
+.theme-sepia .info:hover { background: #4e3d2f; color: #f8f4ea; }
+.theme-sepia .panneau { background: #fbf8f1; color: #2e251c; border-left: 1px solid #6b5a46; }
+.theme-sepia .t th { background: #ece4d4; }
+.theme-sepia .chiffres div, .theme-sepia .carnet button { background: #f1ebdf; }
+.theme-sepia .intro { background: rgba(60, 45, 30, .3); }
+.theme-sepia .intro-carte { background: #f8f4ea; color: #3a2e22; border: 1px solid #6b5a46; border-radius: 3px; }
+.theme-sepia .intro-chiffres { color: #7d6a54; }
+.theme-sepia .intro-carte button { background: #4e3d2f; border-radius: 2px; }
+.theme-sepia .g-axe, .theme-sepia .g-note, .theme-sepia .g figcaption, .theme-sepia .t-titre { fill: #7d6a54; color: #7d6a54; }
+.theme-sepia .g-cat, .theme-sepia .g-val { fill: #2e251c; }
+
+/* aperçu dans une galerie (#vignette) : la carte seule */
+body.embed .hud, body.embed .intro, body.embed .panneau { display: none !important; }
+
+/* bulle ouverte sous la pastille (près du haut de l'écran) */
+.dessous .bulle { bottom: auto; top: 34px; }
+.dessous .bulle::after { bottom: auto; top: -7px; border: 7px solid transparent; border-top: 0; border-bottom-color: #fff; }
+.theme-neon .dessous .bulle::after { border-bottom-color: #2ef2ff; }
+.theme-sepia .dessous .bulle::after { border-bottom-color: #6b5a46; }

@@ -1,0 +1,243 @@
+// Moteur d'exploration : pastilles cachées selon la distance, bulles minimalistes,
+// panneau « i » pour le cran d'après (tableau, formule, graphique), compteurs, carnet.
+import { DECOUVERTES, DIMENSIONS, ENIGME, CHAINE } from './decouvertes.js';
+import * as G from './graphiques.js';
+
+// Une pastille apparaît sous le seuil et ne disparaît qu'au-delà de seuil × MARGE :
+// sinon, quand la carte tourne, elle clignote à la limite et ne se laisse pas cliquer.
+const MARGE = 1.2;
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+// Couleurs par défaut des graphiques (celles de graphiques.js et decouvertes.js) : une palette de thème les remplace.
+const COULEURS = { s1: '#5b6fd0', s2: '#e66a3c', s3: '#d9ac2e', neutre: '#ddd6e8', inconnu: '#e3deeb', grille: '#ece7f3' };
+
+// Options propres à chaque carte :
+//   cle      : clé de sauvegarde des découvertes (une par carte)
+//   echelle  : la carte est plus grande que le diorama → positions et objets multipliés
+//   seuils   : distances caméra (moyen, pres) en unités de la carte
+//   theme    : classe ajoutée à <body> pour l'habillage (exploration.css)
+//   palette  : couleurs des graphiques, mêmes clés que COULEURS
+//   decalages: { idDécouverte: [x, y, z] } pour placer une pastille à la main
+// Un lieu peut donner `haut` (hauteur de son bâtiment) : les pastilles sans objet se posent juste au-dessus.
+export function installerExploration({ THREE, camera, CSS2DObject, lieux, bloc, canvas, controls,
+  cle = 'carto-lab-exploration-diorama', echelle = 1, seuils = { moyen: 125, pres: 70 }, theme, palette, decalages = {} }) {
+  const CLE = cle, SEUILS = { loin: Infinity, ...seuils };
+  if (theme) document.body.classList.add(theme);
+  const peindre = html => palette ? Object.keys(COULEURS).reduce((h, k) => palette[k] ? h.split(COULEURS[k]).join(palette[k]) : h, html) : html;
+  const trouve = new Set(JSON.parse(localStorage.getItem(CLE) || '[]').filter(id => DECOUVERTES.some(d => d.id === id)));
+  const sauver = () => localStorage.setItem(CLE, JSON.stringify([...trouve]));
+  const kitsExpliques = () => DECOUVERTES.filter(d => trouve.has(d.id)).reduce((a, d) => a + (d.enigme || 0), 0);
+
+  // ---------- rotation automatique : en pause pendant qu'on vise ou qu'on lit ----------
+  let survol = 0, reprise;
+  function pause() { if (!controls) return; clearTimeout(reprise); controls.autoRotate = false; }
+  function reprendre() {
+    if (!controls) return; clearTimeout(reprise);
+    reprise = setTimeout(() => { if (!survol && !items.some(i => i.el.classList.contains('ouverte')) && !panneau.classList.contains('ouvert')) controls.autoRotate = true; }, 6000);
+  }
+
+  // ---------- interface ----------
+  const hud = div('hud', document.body);
+  const panneau = div('panneau', document.body);
+  const intro = div('intro', document.body);
+  intro.innerHTML = `<div class="intro-carte">
+    <div class="intro-chiffres"><b>${ENIGME.annonces}</b> kits annoncés au départ · <b>${ENIGME.remis}</b> remis aux élèves inscrits</div>
+    <h2>Où sont passés les ${ENIGME.manquants} autres ?</h2>
+    <p>Explorez la carte et cliquez sur les points lumineux. Certains ne se voient que de près : approchez-vous avec la molette.</p>
+    <p>Chaque lieu cache une <b>motivation</b>, un <b>risque</b> et des <b>données</b>. Tout ce que vous trouvez se range dans le carnet 📋.</p>
+    <button>Explorer</button></div>`;
+  intro.querySelector('button').onclick = () => intro.classList.remove('ouvert');
+  if (!trouve.size) intro.classList.add('ouvert');
+
+  function majHud() {
+    const parDim = Object.keys(DIMENSIONS).map(k => {
+      const tous = DECOUVERTES.filter(d => d.dim === k), ok = tous.filter(d => trouve.has(d.id)).length;
+      return `<span class="hud-dim" title="${DIMENSIONS[k].nom}">${DIMENSIONS[k].icone} ${ok}/${tous.length}</span>`;
+    }).join('');
+    const kits = kitsExpliques();
+    hud.innerHTML = `<div class="hud-ligne"><span class="hud-total" title="Découvertes">${trouve.size}/${DECOUVERTES.length}</span>${parDim}
+        <button data-a="carnet" title="Carnet : tout ce que vous avez trouvé">📋</button>
+        <button data-a="intro" title="Revoir l'énigme">?</button><button data-a="raz" title="Tout recommencer">↺</button></div>
+      <div class="hud-enigme"><div class="jauge"><i style="width:${kits / ENIGME.manquants * 100}%"></i></div>
+        <span>${kits} / ${ENIGME.manquants} kits manquants expliqués</span></div>`;
+    hud.querySelector('[data-a=carnet]').onclick = ouvrirCarnet;
+    hud.querySelector('[data-a=intro]').onclick = () => intro.classList.add('ouvert');
+    hud.querySelector('[data-a=raz]').onclick = () => { if (confirm('Effacer toutes vos découvertes ?')) { localStorage.removeItem(CLE); location.reload(); } };
+  }
+
+  // ---------- petits objets 3D qui signalent un indice caché ----------
+  const panneauBois = col => (g, x, z) => {
+    bloc(g, .2, 2.4, .2, '#8a6440', x - .8, 0, z); bloc(g, .2, 2.4, .2, '#8a6440', x + .8, 0, z);
+    bloc(g, 2.2, 1.5, .12, col, x, 1.9, z);
+    for (let k = 0; k < 3; k++) bloc(g, 1.5 - k * .3, .1, .13, '#ffffff', x - k * .15, 2.95 - k * .35, z + .01);
+  };
+  const table = (g, x, z) => {
+    bloc(g, 2.4, .2, 1.4, '#b9895f', x, 1, z);
+    for (const [a, b] of [[-1, -.5], [1, -.5], [-1, .5], [1, .5]]) bloc(g, .15, 1, .15, '#8a6440', x + a, 0, z + b);
+  };
+  const OBJETS = {
+    cartons(g, x, z) {
+      bloc(g, 1.3, 1.3, 1.3, '#d9a46a', x, 0, z, .2); bloc(g, 1.3, 1.3, 1.3, '#cf9a5f', x + 1.5, 0, z - .2, -.1); bloc(g, 1.2, 1.2, 1.2, '#d9a46a', x + .7, 1.3, z, .4);
+      bloc(g, .9, .35, .06, '#e0606b', x, .7, z + .68, .2);
+    },
+    registre(g, x, z) { table(g, x, z); bloc(g, .9, .14, .7, '#3f6fb5', x - .3, 1.2, z, .2); bloc(g, .7, .1, .5, '#f4efe4', x + .6, 1.2, z, -.3); },
+    planchette(g, x, z) { bloc(g, 1.6, 1.2, 1.6, '#c8a27c', x, 0, z); bloc(g, .9, .08, 1.2, '#f4efe4', x, 1.2, z, .4); bloc(g, .3, .1, .15, '#888899', x, 1.28, z - .5, .4); },
+    reserve(g, x, z) {
+      bloc(g, 4, 2.8, 3.5, '#e9e2cf', x, 0, z); bloc(g, 4.4, .3, 3.9, '#b07f53', x, 2.8, z);
+      bloc(g, 1.4, 2, .1, '#5a4636', x + .6, 0, z + 1.78);
+      bloc(g, 1, 1, 1, '#d9a46a', x - .8, 0, z + 2.4); bloc(g, 1, 1, 1, '#cf9a5f', x - .8, 1, z + 2.4, .3);
+    },
+    ecran(g, x, z) { table(g, x, z); bloc(g, 1.4, 1, .12, '#2b2f45', x, 1.2, z - .3); bloc(g, 1.2, .8, .02, '#7fd3ff', x, 1.3, z - .23); bloc(g, .6, .05, .8, '#f4efe4', x + .8, 1.2, z + .2, .3); },
+    affiche: panneauBois('#ffcf5c'),
+    calendrier: panneauBois('#9fb7e8'),
+    liste: panneauBois('#f4efe4'),
+    prix: panneauBois('#8fd16a'),
+    bac(g, x, z) {
+      bloc(g, 1.8, .9, 1.3, '#3f6fb5', x, 0, z);
+      for (let k = 0; k < 5; k++) bloc(g, .12, .7, .12, k === 2 ? '#e0606b' : '#f4efe4', x - .6 + k * .3, .7, z, .2 * k);
+      bloc(g, 1.1, .8, 1.1, '#d9a46a', x + 1.8, 0, z + .3, .3);
+    },
+    remorque(g, x, z) {
+      bloc(g, 5, .4, 2.4, '#9aa3b5', x, .6, z); bloc(g, 5, .9, .12, '#c9cfdc', x, 1, z - 1.15); bloc(g, 5, .9, .12, '#c9cfdc', x, 1, z + 1.15);
+      for (const a of [-1.6, 1.6]) for (const b of [-1.2, 1.2]) bloc(g, .9, .9, .35, '#3b3b4a', x + a, 0, z + b);
+      bloc(g, 1, 1, 1, '#d9a46a', x + 1.6, 1, z);
+    },
+    conteneur(g, x, z) {
+      bloc(g, 5.2, 2.6, 2.4, '#e8676b', x, 0, z);
+      for (let k = -2; k <= 2; k++) bloc(g, .12, 2.5, 2.46, '#c9545a', x + k * 1.1, .05, z);
+    },
+    enveloppe(g, x, z) {
+      bloc(g, 1.4, .9, 1, '#8a6440', x, 0, z); bloc(g, 1, .06, .7, '#ffffff', x, .9, z, .3); bloc(g, .25, .07, .25, '#ff8a5c', x, .93, z, .3);
+    },
+    cartonOuvert(g, x, z) {
+      bloc(g, 1.4, 1.1, 1.4, '#d9a46a', x, 0, z);
+      bloc(g, 1.4, .08, .7, '#cf9a5f', x, 1.1, z - 1).rotation.x = -.9;
+      bloc(g, .5, .3, .3, '#f4efe4', x + 1.3, 0, z + .5, .4); bloc(g, .5, .3, .3, '#e0606b', x + 1.5, .3, z + .4, .1);
+    },
+    appareil(g, x, z) {
+      bloc(g, .15, 1.8, .15, '#3b3b4a', x, 0, z); bloc(g, .9, .6, .55, '#2b2f45', x, 1.8, z); bloc(g, .35, .35, .3, '#c9cfdc', x, 1.92, z + .4);
+      for (let k = 0; k < 3; k++) bloc(g, .9, .9, .08, ['#f4b8c8', '#ffd28a', '#9fd98a'][k], x + 2 + k * .3, 0, z + k * .4, .3);
+    },
+    telephone(g, x, z) { bloc(g, 1.1, 2, .3, '#2b2f45', x, 0, z, .3); bloc(g, .9, 1.6, .04, '#7fd3ff', x + .05, .22, z + .16, .3); },
+  };
+
+  // ---------- pastilles ----------
+  const items = DECOUVERTES.map(d => {
+    const lieu = lieux[d.lieu], g = lieu.g, e = echelle;
+    let [x, y, z] = [d.pos[0] * e, d.pos[1] * e, d.pos[2] * e];
+    if (!d.objet && lieu.haut != null) y = lieu.haut + 3 * e;
+    if (decalages[d.id]) [x, y, z] = decalages[d.id];
+    if (d.objet) { const sg = new THREE.Group(); sg.position.set(x, 0, z); sg.scale.setScalar(e); g.add(sg); OBJETS[d.objet](sg, 0, 0); }
+    const el = div('pastille-wrap cache');
+    el.innerHTML = `<button class="pastille" aria-label="Découverte"></button><div class="bulle"></div>`;
+    const obj = new CSS2DObject(el); obj.position.set(x, y, z); g.add(obj);
+    g.updateMatrixWorld(true);
+    const it = { d, el, monde: obj.getWorldPosition(new THREE.Vector3()), vu: false };
+    el.querySelector('.pastille').onclick = e => { e.stopPropagation(); ouvrirBulle(it); };
+    el.addEventListener('pointerenter', () => { survol++; pause(); });
+    el.addEventListener('pointerleave', () => { survol = Math.max(0, survol - 1); reprendre(); });
+    el.addEventListener('pointerdown', e => e.stopPropagation());
+    return it;
+  });
+
+  function rendreBulle(it) {
+    const { d } = it, D = DIMENSIONS[d.dim];
+    it.el.querySelector('.bulle').innerHTML = `<div class="bulle-dim">${D.icone} ${D.nom} · ${esc(d.nuance)}</div>
+      <p>${esc(d.texte)}</p>
+      <div class="bulle-pied">${d.enigme ? `<span class="bulle-enigme">+${d.enigme} kits expliqués</span>` : '<span></span>'}
+      <button class="info" title="Aller plus loin">i</button></div>`;
+    it.el.querySelector('.info').onclick = e => { e.stopPropagation(); ouvrirPanneau(d); };
+  }
+  function majPastille(it) {
+    const ok = trouve.has(it.d.id);
+    it.el.classList.toggle('trouve', ok);
+    it.el.querySelector('.pastille').textContent = ok ? DIMENSIONS[it.d.dim].icone : '';
+  }
+  function fermerBulles() { items.forEach(i => i.el.classList.remove('ouverte')); reprendre(); }
+  function ouvrirBulle(it) {
+    const etait = it.el.classList.contains('ouverte');
+    items.forEach(i => i.el.classList.remove('ouverte'));
+    if (etait) { reprendre(); return; }
+    pause();
+    if (!trouve.has(it.d.id)) {
+      trouve.add(it.d.id); sauver(); majHud(); majPastille(it);
+      it.el.classList.add('nouveau'); setTimeout(() => it.el.classList.remove('nouveau'), 900);
+      hud.classList.remove('flash'); void hud.offsetWidth; hud.classList.add('flash');
+    }
+    rendreBulle(it); it.el.classList.add('ouverte');
+    // près d'un bord de l'écran, on décale la bulle pour qu'elle reste entière
+    const b = it.el.querySelector('.bulle'); b.style.marginLeft = '0px'; it.el.classList.remove('dessous');
+    // si la bulle passe sous le cartouche, le compteur ou le haut de l'écran, on l'ouvre sous la pastille
+    const haut = b.getBoundingClientRect();
+    const gene = [...document.querySelectorAll('.cartouche, .hud')].map(x => x.getBoundingClientRect())
+      .some(c => haut.top < c.bottom && haut.bottom > c.top && haut.left < c.right && haut.right > c.left);
+    if (haut.top < 8 || gene) it.el.classList.add('dessous');
+    const r = b.getBoundingClientRect(), dx = Math.max(0, 8 - r.left) - Math.max(0, r.right - (innerWidth - 8));
+    b.style.marginLeft = dx + 'px';
+  }
+  canvas.addEventListener('pointerdown', () => items.forEach(i => i.el.classList.remove('ouverte')));
+
+  // ---------- panneau « i » ----------
+  function cascadeEnigme() {
+    const etapes = [{ label: 'Kits annoncés', valeur: ENIGME.annonces, total: true }];
+    for (const p of CHAINE) {
+      const d = DECOUVERTES.find(x => x.id === p.id);
+      etapes.push({ label: p.label, valeur: -d.enigme, inconnu: !trouve.has(d.id) });
+    }
+    etapes.push({ label: 'Remis aux inscrits', valeur: ENIGME.remis, total: true });
+    const n = CHAINE.filter(p => trouve.has(p.id)).length;
+    return peindre(G.cascadeH({ titre: `Des ${ENIGME.annonces} kits annoncés aux ${ENIGME.remis} remis (${n} écarts expliqués sur ${CHAINE.length})`, etapes,
+      note: 'Chaque écart trouvé sur la carte remplace un « À découvrir ».' }));
+  }
+  function bloc2html(b) {
+    if (b.type === 'texte') return `<p>${b.html}</p>`;
+    if (b.type === 'enigme') return cascadeEnigme();
+    if (b.type === 'chiffres') return `<div class="chiffres">${b.items.map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>`;
+    if (b.type === 'formule') return `<div class="formule"><div class="formule-titre">${esc(b.titre || 'Dans Excel')}</div><pre>${esc(b.code)}</pre></div>`;
+    if (b.type === 'graphique') return peindre(G[b.kind](b.data));
+    if (b.type === 'table') {
+      const sl = new Set(b.surligne || []);
+      return `<div class="t"><div class="t-titre">${esc(b.titre)}</div><table>
+        <thead><tr>${b.colonnes.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+        <tbody>${b.lignes.map((l, i) => `<tr class="${sl.has(i) ? 'surligne' : ''}">${l.map(v => `<td class="${typeof v === 'number' ? 'num' : ''}">${esc(typeof v === 'number' ? v.toLocaleString('fr-FR') : v)}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table></div>`;
+    }
+    return '';
+  }
+  function afficher(html) {
+    panneau.innerHTML = `<button class="fermer" title="Fermer">✕</button>${html}`;
+    panneau.querySelector('.fermer').onclick = () => { panneau.classList.remove('ouvert'); reprendre(); };
+    panneau.classList.add('ouvert'); panneau.scrollTop = 0; pause();
+  }
+  function ouvrirPanneau(d) {
+    const D = DIMENSIONS[d.dim];
+    afficher(`<div class="panneau-dim">${D.icone} ${D.nom} · ${esc(d.nuance)} · ${esc(lieux[d.lieu].nom)}</div>
+      <h2>${esc(d.detail.titre)}</h2>${d.detail.blocs.map(bloc2html).join('')}`);
+  }
+  function ouvrirCarnet() {
+    const parDim = Object.keys(DIMENSIONS).map(k => {
+      const D = DIMENSIONS[k], tous = DECOUVERTES.filter(d => d.dim === k), ok = tous.filter(d => trouve.has(d.id));
+      const lignes = ok.map(d => `<li><button data-id="${d.id}"><span class="carnet-lieu">${esc(lieux[d.lieu].nom)} · ${esc(d.nuance)}</span>${esc(d.texte)}</button></li>`).join('');
+      return `<h3>${D.icone} ${D.nom} <small>${ok.length}/${tous.length}</small></h3>${lignes ? `<ul class="carnet">${lignes}</ul>` : '<p class="vide">Rien encore.</p>'}`;
+    }).join('');
+    afficher(`<div class="panneau-dim">📋 Carnet d'exploration</div><h2>Ce que vous avez trouvé</h2>${cascadeEnigme()}${parDim}`);
+    panneau.querySelectorAll('.carnet button').forEach(b => b.onclick = () => ouvrirPanneau(DECOUVERTES.find(d => d.id === b.dataset.id)));
+  }
+  addEventListener('keydown', e => { if (e.key === 'Escape') { panneau.classList.remove('ouvert'); fermerBulles(); } });
+
+  items.forEach(majPastille); majHud();
+
+  return {
+    maj() {
+      for (const it of items) {
+        const dist = camera.position.distanceTo(it.monde), s = SEUILS[it.d.visible];
+        if (trouve.has(it.d.id)) it.vu = true;
+        else if (!it.vu && dist < s) it.vu = true;
+        else if (it.vu && dist > s * MARGE) it.vu = false;
+        it.el.classList.toggle('cache', !it.vu);
+        if (!it.vu && it.el.classList.contains('ouverte')) it.el.classList.remove('ouverte');
+      }
+    },
+  };
+}
+
+function div(cls, parent) { const e = document.createElement('div'); e.className = cls; if (parent) parent.appendChild(e); return e; }

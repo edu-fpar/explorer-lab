@@ -1,0 +1,4 @@
+# réglages locaux de Claude Code
+.claude/
+# Three.js installé par « npm install » (voir package.json)
+node_modules/
