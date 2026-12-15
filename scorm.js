@@ -11,7 +11,7 @@ const CARTES = {
   'exploration-sepia.html': 'Maquette sépia',
 };
 const FICHIERS = [
-  'commun.css', 'exploration.css', 'exploration.js', 'decouvertes.js', 'contenu.js', 'graphiques.js', 'scorm-runtime.js',
+  'commun.css', 'exploration.css', 'exploration.js', 'decouvertes.js', 'contenu.js', 'graphiques.js', 'partage.js', 'scorm-runtime.js',
   'vendor/three/LICENSE', 'vendor/three/VERSION.txt', 'vendor/three/build/three.module.js',
   ...['controls/MapControls.js', 'controls/OrbitControls.js', 'renderers/CSS2DRenderer.js',
     'postprocessing/EffectComposer.js', 'postprocessing/Pass.js', 'postprocessing/MaskPass.js', 'postprocessing/ShaderPass.js',

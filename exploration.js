@@ -47,7 +47,7 @@ export function installerExploration({ THREE, camera, CSS2DObject, lieux, bloc, 
   }
 
   // ---------- interface ----------
-  const page = location.pathname.split('/').pop() || 'exploration-diorama.html';
+  const page = (window.EXPLORER_LAB_SCORM && window.EXPLORER_LAB_SCORM.carte) || location.pathname.split('/').pop() || 'exploration-diorama.html';
   const lienScorm = document.querySelector('.lien-scorm');
   if (lienScorm) lienScorm.onclick = e => { e.preventDefault(); import('./scorm.js').then(m => m.ouvrirExportScorm(page)); };
   if (new URLSearchParams(location.search).has('src') && !window.EXPLORER_LAB_SCORM) import('./contenus-prof.js').then(m => m.suivreSrc());
@@ -76,12 +76,26 @@ export function installerExploration({ THREE, camera, CSS2DObject, lieux, bloc, 
     const kits = kitsExpliques();
     hud.innerHTML = `<div class="hud-ligne"><span class="hud-total" title="Découvertes">${trouve.size}/${DECOUVERTES.length}</span>${parDim}
         <button data-a="carnet" title="Carnet : tout ce que vous avez trouvé">📋</button>
+        <button data-a="photo" title="Partager une image de ma carte (Instagram…)">📸</button>
         <button data-a="intro" title="Revoir l'énigme">?</button><button data-a="raz" title="Tout recommencer">↺</button></div>
       ${ENIGME ? `<div class="hud-enigme"><div class="jauge"><i style="width:${kits / ENIGME.ecart * 100}%"></i></div>
         <span>${kits} / ${ENIGME.ecart} ${esc(ENIGME.unite)} manquants expliqués</span></div>` : ''}`;
     hud.querySelector('[data-a=carnet]').onclick = ouvrirCarnet;
+    hud.querySelector('[data-a=photo]').onclick = partager;
     hud.querySelector('[data-a=intro]').onclick = () => intro.classList.add('ouvert');
     hud.querySelector('[data-a=raz]').onclick = () => { if (confirm('Effacer toutes vos découvertes ?')) { trouve.clear(); sauver(); localStorage.removeItem(CLE); location.reload(); } };
+  }
+
+  // ---------- 📸 : image de la vue et du score, à partager par l'élève (partage.js) ----------
+  const NOMS_CARTES = { 'exploration-diorama.html': 'Diorama', 'exploration-neon.html': 'Ville néon', 'exploration-sepia.html': 'Maquette sépia' };
+  function partager() {
+    items.forEach(i => i.el.classList.remove('ouverte'));
+    const dims = Object.keys(DIMENSIONS).map(k => {
+      const tous = DECOUVERTES.filter(d => d.dim === k);
+      return { icone: DIMENSIONS[k].icone, ok: tous.filter(d => trouve.has(d.id)).length, total: tous.length };
+    });
+    import('./partage.js').then(m => m.ouvrirPartage({ canvas, titre: C.titre, carte: NOMS_CARTES[page] || 'Carte', trouvees: trouve.size, total: DECOUVERTES.length, dims,
+      enigme: ENIGME ? { kits: kitsExpliques(), ecart: ENIGME.ecart, unite: ENIGME.unite } : null }));
   }
 
   // ---------- petits objets 3D qui signalent un indice caché ----------

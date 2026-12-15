@@ -42,7 +42,7 @@ import { installerExploration } from './exploration.js';
 
 if (location.hash === '#vignette') document.body.classList.add('embed');
 const NUIT = new THREE.Color('#140826');
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });   // preserve : capture 📸
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 document.body.appendChild(renderer.domElement);
