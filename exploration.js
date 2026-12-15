@@ -23,9 +23,14 @@ export function installerExploration({ THREE, camera, CSS2DObject, lieux, bloc, 
   const CLE = cle, SEUILS = { loin: Infinity, ...seuils };
   if (theme) document.body.classList.add(theme);
   const peindre = html => palette ? Object.keys(COULEURS).reduce((h, k) => palette[k] ? h.split(COULEURS[k]).join(palette[k]) : h, html) : html;
-  const trouve = new Set(JSON.parse(localStorage.getItem(CLE) || '[]').filter(id => DECOUVERTES.some(d => d.id === id)));
-  const sauver = () => localStorage.setItem(CLE, JSON.stringify([...trouve]));
+  // dans un paquet SCORM (scorm-runtime.js), la plateforme garde les découvertes de l'élève
+  const hote = window.ExplorerLabHost && window.ExplorerLabHost.connecte() ? window.ExplorerLabHost : null;
+  const trouve = new Set((hote ? hote.trouves : JSON.parse(localStorage.getItem(CLE) || '[]')).filter(id => DECOUVERTES.some(d => d.id === id)));
   const kitsExpliques = () => DECOUVERTES.filter(d => trouve.has(d.id)).reduce((a, d) => a + (d.enigme || 0), 0);
+  const sauver = () => {
+    localStorage.setItem(CLE, JSON.stringify([...trouve]));
+    if (hote) hote.maj({ trouves: [...trouve], total: DECOUVERTES.length, kits: kitsExpliques(), manquants: ENIGME.manquants });
+  };
 
   // ---------- rotation automatique : en pause pendant qu'on vise ou qu'on lit ----------
   let survol = 0, reprise;
@@ -36,6 +41,8 @@ export function installerExploration({ THREE, camera, CSS2DObject, lieux, bloc, 
   }
 
   // ---------- interface ----------
+  const lienScorm = document.querySelector('.lien-scorm');
+  if (lienScorm) lienScorm.onclick = e => { e.preventDefault(); import('./scorm.js').then(m => m.ouvrirExportScorm(location.pathname.split('/').pop() || 'exploration-diorama.html')); };
   const hud = div('hud', document.body);
   const panneau = div('panneau', document.body);
   const intro = div('intro', document.body);
@@ -61,7 +68,7 @@ export function installerExploration({ THREE, camera, CSS2DObject, lieux, bloc, 
         <span>${kits} / ${ENIGME.manquants} kits manquants expliqués</span></div>`;
     hud.querySelector('[data-a=carnet]').onclick = ouvrirCarnet;
     hud.querySelector('[data-a=intro]').onclick = () => intro.classList.add('ouvert');
-    hud.querySelector('[data-a=raz]').onclick = () => { if (confirm('Effacer toutes vos découvertes ?')) { localStorage.removeItem(CLE); location.reload(); } };
+    hud.querySelector('[data-a=raz]').onclick = () => { if (confirm('Effacer toutes vos découvertes ?')) { trouve.clear(); sauver(); localStorage.removeItem(CLE); location.reload(); } };
   }
 
   // ---------- petits objets 3D qui signalent un indice caché ----------

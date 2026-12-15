@@ -153,3 +153,7 @@ body.embed .hud, body.embed .intro, body.embed .panneau { display: none !importa
 .dessous .bulle::after { bottom: auto; top: -7px; border: 7px solid transparent; border-top: 0; border-bottom-color: #fff; }
 .theme-neon .dessous .bulle::after { border-bottom-color: #2ef2ff; }
 .theme-sepia .dessous .bulle::after { border-bottom-color: #6b5a46; }
+
+/* export SCORM : lien discret, pour le formateur */
+.cartouche .lien-scorm { float: right; font-size: 11.5px; font-weight: 400; opacity: .5; }
+.cartouche .lien-scorm:hover { opacity: 1; }
