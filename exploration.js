@@ -1,6 +1,7 @@
 // Moteur d'exploration : pastilles cachées selon la distance, bulles minimalistes,
 // panneau « i » pour le cran d'après (tableau, formule, graphique), compteurs, carnet.
-import { DECOUVERTES, DIMENSIONS, ENIGME, CHAINE } from './decouvertes.js';
+import { CONTENU } from './decouvertes.js';
+import { lireContenu } from './contenu.js';
 import * as G from './graphiques.js';
 
 // Une pastille apparaît sous le seuil et ne disparaît qu'au-delà de seuil × MARGE :
@@ -20,7 +21,12 @@ const COULEURS = { s1: '#5b6fd0', s2: '#e66a3c', s3: '#d9ac2e', neutre: '#ddd6e8
 // Un lieu peut donner `haut` (hauteur de son bâtiment) : les pastilles sans objet se posent juste au-dessus.
 export function installerExploration({ THREE, camera, CSS2DObject, lieux, bloc, canvas, controls,
   cle = 'explorer-lab-exploration-diorama', echelle = 1, seuils = { moyen: 125, pres: 70 }, theme, palette, decalages = {} }) {
-  const CLE = cle, SEUILS = { loin: Infinity, ...seuils };
+  // contenus : ceux du paquet SCORM, sinon ceux chargés par le prof (contenus-prof.js), sinon ceux intégrés
+  const perso = contenuPerso();
+  const C = perso ? perso.contenu : CONTENU;
+  const { decouvertes: DECOUVERTES, dimensions: DIMENSIONS, enigme: ENIGME, chaine: CHAINE } = C;
+  const CLE = perso ? cle + '-' + perso.empreinte : cle, SEUILS = { loin: Infinity, ...seuils };
+  for (const [k, nom] of Object.entries(C.lieux || {})) renommer(lieux[k], nom);
   if (theme) document.body.classList.add(theme);
   const peindre = html => palette ? Object.keys(COULEURS).reduce((h, k) => palette[k] ? h.split(COULEURS[k]).join(palette[k]) : h, html) : html;
   // dans un paquet SCORM (scorm-runtime.js), la plateforme garde les découvertes de l'élève
@@ -29,7 +35,7 @@ export function installerExploration({ THREE, camera, CSS2DObject, lieux, bloc, 
   const kitsExpliques = () => DECOUVERTES.filter(d => trouve.has(d.id)).reduce((a, d) => a + (d.enigme || 0), 0);
   const sauver = () => {
     localStorage.setItem(CLE, JSON.stringify([...trouve]));
-    if (hote) hote.maj({ trouves: [...trouve], total: DECOUVERTES.length, kits: kitsExpliques(), manquants: ENIGME.manquants });
+    if (hote) hote.maj({ trouves: [...trouve], total: DECOUVERTES.length, kits: kitsExpliques(), manquants: ENIGME ? ENIGME.ecart : 0 });
   };
 
   // ---------- rotation automatique : en pause pendant qu'on vise ou qu'on lit ----------
@@ -41,16 +47,23 @@ export function installerExploration({ THREE, camera, CSS2DObject, lieux, bloc, 
   }
 
   // ---------- interface ----------
+  const page = location.pathname.split('/').pop() || 'exploration-diorama.html';
   const lienScorm = document.querySelector('.lien-scorm');
-  if (lienScorm) lienScorm.onclick = e => { e.preventDefault(); import('./scorm.js').then(m => m.ouvrirExportScorm(location.pathname.split('/').pop() || 'exploration-diorama.html')); };
+  if (lienScorm) lienScorm.onclick = e => { e.preventDefault(); import('./scorm.js').then(m => m.ouvrirExportScorm(page)); };
+  if (new URLSearchParams(location.search).has('src') && !window.EXPLORER_LAB_SCORM) import('./contenus-prof.js').then(m => m.suivreSrc());
+  const lienContenus = document.querySelector('.lien-contenus');
+  if (lienContenus) {
+    if (perso) lienContenus.textContent = '✎ ' + C.titre;
+    lienContenus.onclick = e => { e.preventDefault(); import('./contenus-prof.js').then(m => m.ouvrirContenus(page)); };
+  }
   const hud = div('hud', document.body);
   const panneau = div('panneau', document.body);
   const intro = div('intro', document.body);
   intro.innerHTML = `<div class="intro-carte">
-    <div class="intro-chiffres"><b>${ENIGME.annonces}</b> kits annoncés au départ · <b>${ENIGME.remis}</b> remis aux élèves inscrits</div>
-    <h2>Où sont passés les ${ENIGME.manquants} autres ?</h2>
+    ${ENIGME ? `<div class="intro-chiffres"><b>${ENIGME.depart}</b> ${esc(ENIGME.libelle_depart)} · <b>${ENIGME.arrivee}</b> ${esc(ENIGME.libelle_arrivee)}</div>` : ''}
+    <h2>${esc(C.question || C.titre)}</h2>
     <p>Explorez la carte et cliquez sur les points lumineux. Certains ne se voient que de près : approchez-vous avec la molette.</p>
-    <p>Chaque lieu cache une <b>motivation</b>, un <b>risque</b> et des <b>données</b>. Tout ce que vous trouvez se range dans le carnet 📋.</p>
+    ${C.consigne}
     <button>Explorer</button></div>`;
   intro.querySelector('button').onclick = () => intro.classList.remove('ouvert');
   if (!trouve.size) intro.classList.add('ouvert');
@@ -64,8 +77,8 @@ export function installerExploration({ THREE, camera, CSS2DObject, lieux, bloc, 
     hud.innerHTML = `<div class="hud-ligne"><span class="hud-total" title="Découvertes">${trouve.size}/${DECOUVERTES.length}</span>${parDim}
         <button data-a="carnet" title="Carnet : tout ce que vous avez trouvé">📋</button>
         <button data-a="intro" title="Revoir l'énigme">?</button><button data-a="raz" title="Tout recommencer">↺</button></div>
-      <div class="hud-enigme"><div class="jauge"><i style="width:${kits / ENIGME.manquants * 100}%"></i></div>
-        <span>${kits} / ${ENIGME.manquants} kits manquants expliqués</span></div>`;
+      ${ENIGME ? `<div class="hud-enigme"><div class="jauge"><i style="width:${kits / ENIGME.ecart * 100}%"></i></div>
+        <span>${kits} / ${ENIGME.ecart} ${esc(ENIGME.unite)} manquants expliqués</span></div>` : ''}`;
     hud.querySelector('[data-a=carnet]').onclick = ouvrirCarnet;
     hud.querySelector('[data-a=intro]').onclick = () => intro.classList.add('ouvert');
     hud.querySelector('[data-a=raz]').onclick = () => { if (confirm('Effacer toutes vos découvertes ?')) { trouve.clear(); sauver(); localStorage.removeItem(CLE); location.reload(); } };
@@ -128,9 +141,10 @@ export function installerExploration({ THREE, camera, CSS2DObject, lieux, bloc, 
   };
 
   // ---------- pastilles ----------
+  const auto = placerAuto(DECOUVERTES);
   const items = DECOUVERTES.map(d => {
-    const lieu = lieux[d.lieu], g = lieu.g, e = echelle;
-    let [x, y, z] = [d.pos[0] * e, d.pos[1] * e, d.pos[2] * e];
+    const lieu = lieux[d.lieu], g = lieu.g, e = echelle, pos = d.pos || auto.get(d);
+    let [x, y, z] = [pos[0] * e, pos[1] * e, pos[2] * e];
     if (!d.objet && lieu.haut != null) y = lieu.haut + 3 * e;
     if (decalages[d.id]) [x, y, z] = decalages[d.id];
     if (d.objet) { const sg = new THREE.Group(); sg.position.set(x, 0, z); sg.scale.setScalar(e); g.add(sg); OBJETS[d.objet](sg, 0, 0); }
@@ -148,11 +162,11 @@ export function installerExploration({ THREE, camera, CSS2DObject, lieux, bloc, 
 
   function rendreBulle(it) {
     const { d } = it, D = DIMENSIONS[d.dim];
-    it.el.querySelector('.bulle').innerHTML = `<div class="bulle-dim">${D.icone} ${D.nom} · ${esc(d.nuance)}</div>
+    it.el.querySelector('.bulle').innerHTML = `<div class="bulle-dim">${D.icone} ${D.nom}${d.nuance ? ' · ' + esc(d.nuance) : ''}</div>
       <p>${esc(d.texte)}</p>
-      <div class="bulle-pied">${d.enigme ? `<span class="bulle-enigme">+${d.enigme} kits expliqués</span>` : '<span></span>'}
-      <button class="info" title="Aller plus loin">i</button></div>`;
-    it.el.querySelector('.info').onclick = e => { e.stopPropagation(); ouvrirPanneau(d); };
+      <div class="bulle-pied">${d.enigme && ENIGME ? `<span class="bulle-enigme">+${d.enigme} ${esc(ENIGME.unite)} expliqués</span>` : '<span></span>'}
+      ${d.detail ? '<button class="info" title="Aller plus loin">i</button>' : ''}</div>`;
+    if (d.detail) it.el.querySelector('.info').onclick = e => { e.stopPropagation(); ouvrirPanneau(d); };
   }
   function majPastille(it) {
     const ok = trouve.has(it.d.id);
@@ -185,14 +199,15 @@ export function installerExploration({ THREE, camera, CSS2DObject, lieux, bloc, 
 
   // ---------- panneau « i » ----------
   function cascadeEnigme() {
-    const etapes = [{ label: 'Kits annoncés', valeur: ENIGME.annonces, total: true }];
+    if (!ENIGME || !CHAINE.length) return '';
+    const etapes = [{ label: ENIGME.court_depart, valeur: ENIGME.depart, total: true }];
     for (const p of CHAINE) {
       const d = DECOUVERTES.find(x => x.id === p.id);
       etapes.push({ label: p.label, valeur: -d.enigme, inconnu: !trouve.has(d.id) });
     }
-    etapes.push({ label: 'Remis aux inscrits', valeur: ENIGME.remis, total: true });
+    etapes.push({ label: ENIGME.court_arrivee, valeur: ENIGME.arrivee, total: true });
     const n = CHAINE.filter(p => trouve.has(p.id)).length;
-    return peindre(G.cascadeH({ titre: `Des ${ENIGME.annonces} kits annoncés aux ${ENIGME.remis} remis (${n} écarts expliqués sur ${CHAINE.length})`, etapes,
+    return peindre(G.cascadeH({ titre: `${ENIGME.titre_cascade} (${n} écarts expliqués sur ${CHAINE.length})`, etapes,
       note: 'Chaque écart trouvé sur la carte remplace un « À découvrir ».' }));
   }
   function bloc2html(b) {
@@ -217,17 +232,17 @@ export function installerExploration({ THREE, camera, CSS2DObject, lieux, bloc, 
   }
   function ouvrirPanneau(d) {
     const D = DIMENSIONS[d.dim];
-    afficher(`<div class="panneau-dim">${D.icone} ${D.nom} · ${esc(d.nuance)} · ${esc(lieux[d.lieu].nom)}</div>
+    afficher(`<div class="panneau-dim">${D.icone} ${D.nom}${d.nuance ? ' · ' + esc(d.nuance) : ''} · ${esc(lieux[d.lieu].nom)}</div>
       <h2>${esc(d.detail.titre)}</h2>${d.detail.blocs.map(bloc2html).join('')}`);
   }
   function ouvrirCarnet() {
     const parDim = Object.keys(DIMENSIONS).map(k => {
       const D = DIMENSIONS[k], tous = DECOUVERTES.filter(d => d.dim === k), ok = tous.filter(d => trouve.has(d.id));
-      const lignes = ok.map(d => `<li><button data-id="${d.id}"><span class="carnet-lieu">${esc(lieux[d.lieu].nom)} · ${esc(d.nuance)}</span>${esc(d.texte)}</button></li>`).join('');
+      const lignes = ok.map(d => `<li><button data-id="${d.id}"><span class="carnet-lieu">${esc(lieux[d.lieu].nom)}${d.nuance ? ' · ' + esc(d.nuance) : ''}</span>${esc(d.texte)}</button></li>`).join('');
       return `<h3>${D.icone} ${D.nom} <small>${ok.length}/${tous.length}</small></h3>${lignes ? `<ul class="carnet">${lignes}</ul>` : '<p class="vide">Rien encore.</p>'}`;
     }).join('');
     afficher(`<div class="panneau-dim">📋 Carnet d'exploration</div><h2>Ce que vous avez trouvé</h2>${cascadeEnigme()}${parDim}`);
-    panneau.querySelectorAll('.carnet button').forEach(b => b.onclick = () => ouvrirPanneau(DECOUVERTES.find(d => d.id === b.dataset.id)));
+    panneau.querySelectorAll('.carnet button').forEach(b => b.onclick = () => { const d = DECOUVERTES.find(x => x.id === b.dataset.id); if (d.detail) ouvrirPanneau(d); });
   }
   addEventListener('keydown', e => { if (e.key === 'Escape') { panneau.classList.remove('ouvert'); fermerBulles(); } });
 
@@ -245,6 +260,35 @@ export function installerExploration({ THREE, camera, CSS2DObject, lieux, bloc, 
       }
     },
   };
+}
+
+// Contenus du prof : texte markdown gardé par le navigateur (contenus-prof.js) ou embarqué dans le paquet SCORM.
+export const CLE_CONTENU = 'explorer-lab-contenu';
+function contenuPerso() {
+  let md = window.EXPLORER_LAB_SCORM && window.EXPLORER_LAB_SCORM.contenu;
+  if (!md) try { md = (JSON.parse(localStorage.getItem(CLE_CONTENU) || 'null') || {}).md; } catch (e) { md = null; }
+  if (!md) return null;
+  const r = lireContenu(md);
+  if (!r.contenu) { console.warn('Contenus du prof illisibles, contenus intégrés utilisés à la place.', r.erreurs); return null; }
+  let h = 0; for (let i = 0; i < md.length; i++) h = (h * 31 + md.charCodeAt(i)) | 0;
+  return { contenu: r.contenu, empreinte: (h >>> 0).toString(36) };
+}
+// renomme un lieu : son nom (bulles, carnet) et son étiquette sur la carte
+function renommer(lieu, nom) {
+  if (!lieu || !nom) return;
+  const ancien = lieu.nom; lieu.nom = nom;
+  lieu.g.traverse(o => { if (o.element && o.element.classList.contains('etiquette')) o.element.textContent = o.element.textContent.replace(ancien, nom); });
+}
+// découvertes sans « position: » : au-dessus du bâtiment, ou au sol autour quand elles ont un objet
+function placerAuto(liste) {
+  const pos = new Map(), parLieu = {};
+  for (const d of liste) if (!d.pos) (parLieu[d.lieu] = parLieu[d.lieu] || []).push(d);
+  for (const ds of Object.values(parLieu)) {
+    const hautes = ds.filter(d => !d.objet), basses = ds.filter(d => d.objet);
+    hautes.forEach((d, k) => pos.set(d, [(k - (hautes.length - 1) / 2) * 3.2, 6, 1.5]));
+    basses.forEach((d, k) => { const a = .6 + k * 2 * Math.PI / Math.max(3, basses.length); pos.set(d, [Math.cos(a) * 7.5, 2.6, Math.sin(a) * 7.5]); });
+  }
+  return pos;
 }
 
 function div(cls, parent) { const e = document.createElement('div'); e.className = cls; if (parent) parent.appendChild(e); return e; }

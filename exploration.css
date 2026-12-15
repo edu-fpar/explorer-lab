@@ -155,5 +155,5 @@ body.embed .hud, body.embed .intro, body.embed .panneau { display: none !importa
 .theme-sepia .dessous .bulle::after { border-bottom-color: #6b5a46; }
 
 /* export SCORM : lien discret, pour le formateur */
-.cartouche .lien-scorm { float: right; font-size: 11.5px; font-weight: 400; opacity: .5; }
-.cartouche .lien-scorm:hover { opacity: 1; }
+.cartouche .lien-scorm, .cartouche .lien-contenus { float: right; font-size: 11.5px; font-weight: 400; opacity: .5; margin-left: 10px; }
+.cartouche .lien-scorm:hover, .cartouche .lien-contenus:hover { opacity: 1; }

@@ -38,6 +38,12 @@
   .actions .ouvrir { margin-top: 0; }
   .lien-scorm { font-size: 12px; color: #7a6a98; text-decoration: none; opacity: .7; }
   .lien-scorm:hover { opacity: 1; text-decoration: underline; }
+  .vos-contenus h2 { font-size: 18px; margin: 0 0 6px; }
+  .vos-contenus p { margin: 0 0 8px; font-size: 14px; color: #5a4d73; }
+  .vos-contenus .petit { font-size: 13px; } .vos-contenus a { color: #6b4fa0; }
+  .prompt { display: flex; gap: 10px; align-items: center; background: #fff; border-radius: 12px; padding: 10px 12px; box-shadow: 0 4px 16px rgba(40, 20, 60, .06); font-size: 13.5px; flex-wrap: wrap; }
+  .prompt span { flex: 1 1 360px; } .prompt select, .prompt button { font: inherit; border-radius: 999px; padding: 6px 12px; border: 1px solid #d6cde6; background: #f5f1fb; cursor: pointer; }
+  .prompt button { background: #2b2340; color: #fff; border: 0; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -90,7 +96,18 @@
     <tr><td>Choisir les graphiques du tableau de bord</td><td>siège de l’association</td></tr>
   </table>
 </section>
+<section class="vos-contenus">
+  <h2>✎ Vos propres contenus</h2>
+  <p>Lieux, bulles, explications et ce que compte le compteur se changent avec un fichier texte. Demandez-le à une IA en joignant votre cours, avec ce message :</p>
+  <div class="prompt"><span id="prompt-texte"></span><select id="prompt-carte" aria-label="Carte"><option value="exploration-diorama.html">Diorama</option><option value="exploration-neon.html">Ville néon</option><option value="exploration-sepia.html">Maquette sépia</option></select><button id="prompt-copier">Copier</button></div>
+  <p class="petit">Puis ouvrez la carte, lien <b>✎ Contenus</b> en haut : collez le fichier obtenu. <a href="skill/explorer-lab-contenus/references/format.md">Le format</a> · <a href="skill/explorer-lab-contenus/exemples/court-fr.md">un exemple court</a></p>
+</section>
 <script type="module">
+import { prompt } from './contenus-prof.js';
+const sel = document.getElementById('prompt-carte'), txt = document.getElementById('prompt-texte');
+const maj = () => { txt.textContent = prompt(sel.value); };
+sel.onchange = maj; maj();
+document.getElementById('prompt-copier').onclick = e => { navigator.clipboard.writeText(txt.textContent); e.target.textContent = 'Copié ✓'; setTimeout(() => e.target.textContent = 'Copier', 1500); };
 document.querySelectorAll('.lien-scorm').forEach(l => l.onclick = e => { e.preventDefault(); import('./scorm.js').then(m => m.ouvrirExportScorm(l.dataset.page)); });
 </script>
 <script src="vendor/qrcode.js"></script>

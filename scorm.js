@@ -11,13 +11,20 @@ const CARTES = {
   'exploration-sepia.html': 'Maquette sépia',
 };
 const FICHIERS = [
-  'commun.css', 'exploration.css', 'exploration.js', 'decouvertes.js', 'graphiques.js', 'scorm-runtime.js',
+  'commun.css', 'exploration.css', 'exploration.js', 'decouvertes.js', 'contenu.js', 'graphiques.js', 'scorm-runtime.js',
   'vendor/three/LICENSE', 'vendor/three/VERSION.txt', 'vendor/three/build/three.module.js',
   ...['controls/MapControls.js', 'controls/OrbitControls.js', 'renderers/CSS2DRenderer.js',
     'postprocessing/EffectComposer.js', 'postprocessing/Pass.js', 'postprocessing/MaskPass.js', 'postprocessing/ShaderPass.js',
     'postprocessing/RenderPass.js', 'postprocessing/OutputPass.js', 'postprocessing/UnrealBloomPass.js',
     'shaders/CopyShader.js', 'shaders/OutputShader.js', 'shaders/LuminosityHighPassShader.js'].map(f => 'vendor/three/examples/jsm/' + f),
 ];
+
+import { lireContenu } from './contenu.js';
+import { CONTENU } from './decouvertes.js';
+// contenus du prof chargés dans ce navigateur (contenus-prof.js), sinon null
+function contenuPerso() {
+  try { const c = JSON.parse(localStorage.getItem('explorer-lab-contenu') || 'null'); const r = c && lireContenu(c.md); return r && r.contenu ? { md: c.md, contenu: r.contenu } : null; } catch (e) { return null; }
+}
 
 // ---------- zip ----------
 const CRC = (() => {
@@ -132,8 +139,11 @@ export async function paquetScorm(o) {
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${xml(o.titre)}</title>`)
     .replace(/\s*<a href="humanitaire\.html">[^<]*<\/a>/, '')
     .replace(/\s*<a class="lien-scorm"[^>]*>[^<]*<\/a>/, '')
+    .replace(/\s*<a class="lien-contenus"[^>]*>[^<]*<\/a>/, '')
     .replace('<script type="importmap">', '<script src="scorm-data.js"></script>\n<script src="scorm-runtime.js"></script>\n<script type="importmap">');
   const reglages = { carte: o.page, titre: o.titre, scorm: o.version === '2004' ? '2004' : '1.2', fin: o.fin, note: !!o.note };
+  const perso = contenuPerso();
+  if (perso) reglages.contenu = perso.md;
   const fichiers = [{ name: 'index.html', data: html }];
   for (const f of FICHIERS) fichiers.push({ name: f, data: await lire(f, true) });
   fichiers.push({ name: 'scorm-data.js', data: '/* Réglages choisis à l’export SCORM d’Explorer-lab. */\nwindow.EXPLORER_LAB_SCORM = ' + JSON.stringify(reglages) + ';\n' });
@@ -160,17 +170,18 @@ export function ouvrirExportScorm(page) {
   if (!document.getElementById('scorm-style')) {
     const s = document.createElement('style'); s.id = 'scorm-style'; s.textContent = STYLE; document.head.appendChild(s);
   }
+  const perso = contenuPerso(), C = perso ? perso.contenu : CONTENU, n = C.decouvertes.length, E = C.enigme;
   const fond = document.createElement('div');
   fond.className = 'scorm-fond';
   fond.innerHTML = `<div class="scorm-boite" role="dialog" aria-label="Exporter en SCORM">
     <h2>📦 Exporter cette carte en SCORM</h2>
-    <p>Un fichier .zip à déposer dans Moodle (activité « Paquetage SCORM ») ou dans une autre plateforme. Il contient la carte et ses 36 découvertes ; la plateforme garde la progression de chaque élève d’une séance à l’autre.</p>
-    <label>Titre<input type="text" id="sc-titre" value="${xml('Explorer-lab · Excel pour l’humanitaire (' + (CARTES[page] || 'carte') + ')')}"></label>
+    <p>Un fichier .zip à déposer dans Moodle (activité « Paquetage SCORM ») ou dans une autre plateforme. Il contient la carte et ses ${n} découvertes${perso ? ` (vos contenus : « ${xml(C.titre)} »)` : ''} ; la plateforme garde la progression de chaque élève d’une séance à l’autre.</p>
+    <label>Titre<input type="text" id="sc-titre" value="${xml('Explorer-lab · ' + C.titre + ' (' + (CARTES[page] || 'carte') + ')')}"></label>
     <label>Version<select id="sc-version"><option value="1.2">SCORM 1.2 (recommandé, Moodle)</option><option value="2004">SCORM 2004 4ᵉ édition</option></select></label>
     <label>Activité terminée quand l’élève a…<select id="sc-fin">
-      <option value="toutes">trouvé les 36 découvertes</option>
-      <option value="enigme">résolu l’énigme (les 190 kits expliqués)</option>
-      <option value="moitie">trouvé la moitié des découvertes (18)</option></select></label>
+      <option value="toutes">trouvé les ${n} découvertes</option>
+      ${E ? `<option value="enigme">résolu l’énigme (les ${E.ecart} ${xml(E.unite)} expliqués)</option>` : ''}
+      <option value="moitie">trouvé la moitié des découvertes (${Math.ceil(n / 2)})</option></select></label>
     <label class="case"><input type="checkbox" id="sc-note"> <span>Envoyer une note : la part des découvertes trouvées, sur 100</span></label>
     <div class="scorm-erreur" hidden></div>
     <div class="scorm-boutons"><button data-a="annuler">Annuler</button><button class="ok" data-a="ok">⬇ Télécharger le paquet</button></div>

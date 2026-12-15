@@ -637,3 +637,21 @@ export const DECOUVERTES = [
     },
   },
 ];
+
+// Le contenu intégré, sous la forme commune à tous les contenus (contenu.js) : c'est lui qu'on remplace
+// quand un prof charge ses propres contenus.
+export const CONTENU = {
+  titre: 'Excel pour l’humanitaire', langue: 'fr', auteur: 'François Parlant',
+  question: `Où sont passés les ${ENIGME.manquants} autres ?`,
+  consigne: '<p>Chaque lieu cache une <b>motivation</b>, un <b>risque</b> et des <b>données</b>. Tout ce que vous trouvez se range dans le carnet 📋.</p>',
+  dimensions: DIMENSIONS,
+  enigme: {
+    depart: ENIGME.annonces, arrivee: ENIGME.remis, ecart: ENIGME.manquants, unite: 'kits',
+    libelle_depart: 'kits annoncés au départ', libelle_arrivee: 'remis aux élèves inscrits',
+    court_depart: 'Kits annoncés', court_arrivee: 'Remis aux inscrits',
+    titre_cascade: `Des ${ENIGME.annonces} kits annoncés aux ${ENIGME.remis} remis`,
+  },
+  lieux: {},
+  decouvertes: DECOUVERTES,
+  chaine: CHAINE,
+};

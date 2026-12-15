@@ -60,7 +60,7 @@
         ecrire(K.min, 0); ecrire(K.max, 100); ecrire(K.raw, pct);
         if (v2004) ecrire('cmi.score.scaled', (pct / 100).toFixed(2));
       }
-      const atteint = R.fin === 'enigme' ? info.kits >= info.manquants
+      const atteint = R.fin === 'enigme' && info.manquants ? info.kits >= info.manquants
         : R.fin === 'moitie' ? n >= Math.ceil(info.total / 2)
         : n >= info.total;
       if (!termine && atteint) { termine = true; ecrire(K.status, 'completed'); }
