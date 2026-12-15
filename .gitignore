@@ -1,4 +1,4 @@
 # réglages locaux de Claude Code
 .claude/
-# Three.js installé par « npm install » (voir package.json)
+# Three.js complet (npm install) : sert seulement à mettre à jour vendor/three
 node_modules/
