@@ -3,8 +3,8 @@
 
 .cartouche .titre-mobile, .cartouche .revoir-enigme { display: none; }
 
-/* Téléphone (droit ou couché) : seul le compteur reste ; « ? » déplie l'encart dessous, qui se replie seul */
-@media (max-width: 640px), (max-height: 500px) {
+/* Téléphone ou fenêtre étroite (< 860 px, là où l'encart et le compteur se chevauchent) : seul le compteur reste ; « ? » déplie l'encart dessous, qui se replie seul */
+@media (max-width: 860px), (max-height: 500px) {
   .hud { top: 8px; right: 8px; padding: 6px 10px; }
   .hud-dim { white-space: nowrap; }
   .cartouche {

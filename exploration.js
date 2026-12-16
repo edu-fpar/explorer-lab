@@ -112,7 +112,7 @@ function installer({ THREE, camera, CSS2DObject, lieux, bloc, canvas, controls,
     if (matchMedia('(pointer: coarse)').matches) intro.querySelector('.intro-carte > p').textContent =
       t('Explorez la carte et touchez les points lumineux. Un doigt : se déplacer · deux doigts : tourner et zoomer. Certains points ne se voient que de près.');
     // sur téléphone, « ? » déplie l'encart sous le compteur ; il se replie au 2e toucher ou après 6 s
-    const cartouche = document.querySelector('.cartouche') || document.createElement('div'), telephone = matchMedia('(max-width: 640px), (max-height: 500px)');
+    const cartouche = document.querySelector('.cartouche') || document.createElement('div'), telephone = matchMedia('(max-width: 860px), (max-height: 500px)');
     const revoir = document.createElement('button'); revoir.className = 'revoir-enigme'; revoir.textContent = t('Revoir l’énigme');
     cartouche.appendChild(revoir);
     let minuteur;
