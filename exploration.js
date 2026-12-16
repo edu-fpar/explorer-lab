@@ -104,6 +104,30 @@ function installer({ THREE, camera, CSS2DObject, lieux, bloc, canvas, controls,
 
   // ---------- 📸 : image de la vue et du score, à partager par l'élève (partage.js) ----------
   const NOMS_CARTES = { 'exploration-diorama.html': t('Diorama'), 'exploration-neon.html': t('Ville néon'), 'exploration-sepia.html': t('Maquette sépia') };
+
+  // téléphone (mobile.css) : titre de la carte, aide au doigt sur écran tactile, encart replié sous « ? »
+  {
+    const h1 = document.querySelector('.cartouche h1');
+    if (h1) h1.innerHTML = `<span class="titre-bureau">${h1.innerHTML}</span><span class="titre-mobile">${esc(`${NOMS_CARTES[page] || t('Carte')} · ${C.titre}`)}</span>`;
+    if (matchMedia('(pointer: coarse)').matches) intro.querySelector('.intro-carte > p').textContent =
+      t('Explorez la carte et touchez les points lumineux. Un doigt : se déplacer · deux doigts : tourner et zoomer. Certains points ne se voient que de près.');
+    // sur téléphone, « ? » déplie l'encart sous le compteur ; il se replie au 2e toucher ou après 6 s
+    const cartouche = document.querySelector('.cartouche') || document.createElement('div'), telephone = matchMedia('(max-width: 640px), (max-height: 500px)');
+    const revoir = document.createElement('button'); revoir.className = 'revoir-enigme'; revoir.textContent = t('Revoir l’énigme');
+    cartouche.appendChild(revoir);
+    let minuteur;
+    const replier = () => { clearTimeout(minuteur); cartouche.classList.remove('deplie'); };
+    const relancer = () => { clearTimeout(minuteur); minuteur = setTimeout(replier, 6000); };
+    revoir.onclick = () => { replier(); intro.classList.add('ouvert'); };
+    cartouche.addEventListener('pointerdown', relancer);
+    hud.addEventListener('click', e => {
+      if (!telephone.matches || !e.target.closest('[data-a=intro]')) return;
+      e.stopPropagation();
+      if (cartouche.classList.contains('deplie')) return replier();
+      cartouche.style.setProperty('--sous-hud', hud.getBoundingClientRect().bottom + 6 + 'px');
+      cartouche.classList.add('deplie'); relancer();
+    }, true);
+  }
   function partager() {
     items.forEach(i => i.el.classList.remove('ouverte'));
     const dims = Object.keys(DIMENSIONS).map(k => {

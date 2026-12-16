@@ -210,5 +210,6 @@ window.EL_DICT.en = {
 "kits": "kits",
 "Story (9:16)": "Story (9:16)",
 "600 kits annoncés · 410 remis aux élèves inscrits · <b>où sont passés les 190 autres ?</b>": "600 kits announced · 410 handed to enrolled pupils · <b>where did the other 190 go?</b>",
-"Le contenu est le même sur les trois cartes ; seule l’ambiance change. Chaque carte garde ses propres découvertes.": "The content is the same on all three maps; only the style changes. Each map keeps its own discoveries."
+"Le contenu est le même sur les trois cartes ; seule l’ambiance change. Chaque carte garde ses propres découvertes.": "The content is the same on all three maps; only the style changes. Each map keeps its own discoveries.",
+"Explorez la carte et touchez les points lumineux. Un doigt : se déplacer · deux doigts : tourner et zoomer. Certains points ne se voient que de près.": "Explore the map and tap the glowing dots. One finger: move · two fingers: rotate and zoom. Some dots can only be seen up close."
 };

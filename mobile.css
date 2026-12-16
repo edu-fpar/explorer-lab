@@ -1,0 +1,29 @@
+/* Cartes d'exploration sur téléphone (droit ou couché) : seul le compteur reste,
+   « ? » déplie l'encart (lien, langues, titre, énigme) ; le comportement est dans exploration.js. */
+
+.cartouche .titre-mobile, .cartouche .revoir-enigme { display: none; }
+
+/* Téléphone (droit ou couché) : seul le compteur reste ; « ? » déplie l'encart dessous, qui se replie seul */
+@media (max-width: 640px), (max-height: 500px) {
+  .hud { top: 8px; right: 8px; padding: 6px 10px; }
+  .hud-dim { white-space: nowrap; }
+  .cartouche {
+    top: var(--sous-hud, 80px); right: 8px; left: auto; width: min(360px, calc(100% - 16px)); max-width: none;
+    display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; row-gap: 6px; padding: 10px 14px;
+    opacity: 0; transform: translateY(-8px); pointer-events: none; transition: opacity .2s, transform .2s;
+  }
+  .cartouche.deplie { opacity: 1; transform: none; pointer-events: auto; }
+  .cartouche > a { flex: 1; font-size: 13px; }
+  .cartouche .langues { order: 1; float: none; margin: 0; white-space: nowrap; }
+  .cartouche h1 { order: 2; flex-basis: 100%; margin: 0; font-size: 15px; line-height: 1.25; }
+  .cartouche .titre-mobile { display: inline; }
+  .cartouche .titre-bureau, .cartouche p, .cartouche .lien-scorm, .cartouche .lien-contenus { display: none; }
+  .cartouche .revoir-enigme { display: inline-block; order: 3; margin-top: 2px; }
+}
+
+/* Téléphone droit : compteur sur toute la largeur */
+@media (max-width: 640px) {
+  .hud { left: 8px; }
+  .hud-ligne { gap: 6px; justify-content: space-between; }
+  .cartouche { left: 8px; width: auto; }
+}

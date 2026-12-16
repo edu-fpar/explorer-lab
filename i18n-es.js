@@ -210,5 +210,6 @@ window.EL_DICT.es = {
 "kits": "kits",
 "Story (9:16)": "Historia (9:16)",
 "600 kits annoncés · 410 remis aux élèves inscrits · <b>où sont passés les 190 autres ?</b>": "600 kits anunciados · 410 entregados a los alumnos inscritos · <b>¿dónde están los otros 190?</b>",
-"Le contenu est le même sur les trois cartes ; seule l’ambiance change. Chaque carte garde ses propres découvertes.": "El contenido es el mismo en los tres mapas; solo cambia el ambiente. Cada mapa guarda sus propios descubrimientos."
+"Le contenu est le même sur les trois cartes ; seule l’ambiance change. Chaque carte garde ses propres découvertes.": "El contenido es el mismo en los tres mapas; solo cambia el ambiente. Cada mapa guarda sus propios descubrimientos.",
+"Explorez la carte et touchez les points lumineux. Un doigt : se déplacer · deux doigts : tourner et zoomer. Certains points ne se voient que de près.": "Explora el mapa y toca los puntos luminosos. Un dedo: desplazarse · dos dedos: girar y hacer zoom. Algunos puntos solo se ven de cerca."
 };

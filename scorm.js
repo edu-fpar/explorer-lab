@@ -12,7 +12,7 @@ const CARTES = {
   'exploration-sepia.html': 'Maquette sépia',
 };
 const FICHIERS = [
-  'commun.css', 'exploration.css', 'exploration.js', 'decouvertes.js', 'contenu.js', 'graphiques.js', 'partage.js', 'scorm-runtime.js',
+  'commun.css', 'exploration.css', 'mobile.css', 'exploration.js', 'decouvertes.js', 'contenu.js', 'graphiques.js', 'partage.js', 'scorm-runtime.js',
   'i18n.js', 'i18n-en.js', 'i18n-es.js', 'contenus/humanitaire-en.md', 'contenus/humanitaire-es.md',
   'vendor/three/LICENSE', 'vendor/three/VERSION.txt', 'vendor/three/build/three.module.js',
   ...['controls/MapControls.js', 'controls/OrbitControls.js', 'renderers/CSS2DRenderer.js',
