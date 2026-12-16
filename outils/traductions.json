@@ -111,9 +111,9 @@
   "en": "Low-poly diorama",
   "es": "Diorama low-poly"
  },
- "Deux îles pastel, facettes visibles, objets comme des jouets. La plus douce des trois.": {
-  "en": "Two pastel islands, visible facets, toy-like objects. The gentlest of the three.",
-  "es": "Dos islas pastel, facetas visibles, objetos como juguetes. La más suave de las tres."
+ "Deux îles pastel aux objets de jouet. Passez d’un lieu à l’autre, écoutez chaque acteur et relevez les chiffres qui ne collent pas.": {
+  "en": "Two pastel islands full of toy-like objects. Move from place to place, listen to each player and spot the figures that don’t add up.",
+  "es": "Dos islas pastel con objetos de juguete. Pase de un lugar a otro, escuche a cada actor y detecte las cifras que no cuadran."
  },
  "Explorer": {
   "en": "Explore",
@@ -123,17 +123,17 @@
   "en": "Neon city",
   "es": "Ciudad neón"
  },
- "La même chaîne dans une ville synthwave de nuit : grille lumineuse, arêtes néon, indices cachés en fil lumineux.": {
-  "en": "The same chain in a synthwave city at night: glowing grid, neon edges, clues hidden in glowing wire.",
-  "es": "La misma cadena en una ciudad synthwave de noche: cuadrícula luminosa, aristas de neón, pistas escondidas en hilo luminoso."
+ "Une ville synthwave, la nuit, sous une grille lumineuse. Parcourez ses 12 lieux et suivez les indices en fil néon jusqu’aux kits disparus.": {
+  "en": "A synthwave city at night, under a glowing grid. Walk through its 12 places and follow the neon-wire clues to the missing kits.",
+  "es": "Una ciudad synthwave de noche, bajo una cuadrícula luminosa. Recorra sus 12 lugares y siga las pistas de hilo de neón hasta los kits desaparecidos."
  },
  "Maquette sépia": {
   "en": "Sepia model",
   "es": "Maqueta sepia"
  },
- "Une reconstitution d’archive dans la brume, en plus grand : les lieux sont plus espacés, le fleuve sépare le départ de l’arrivée.": {
-  "en": "An archive-style reconstruction in the mist, on a larger scale: the places are further apart, and the river separates departure from arrival.",
-  "es": "Una reconstrucción de archivo en la bruma, más grande: los lugares están más separados y el río separa la salida de la llegada."
+ "Une maquette d’archive noyée dans la brume, coupée par un fleuve. Remontez la collecte d’une rive à l’autre et reconstituez où les kits se sont perdus.": {
+  "en": "An archive model lost in the mist, cut in two by a river. Trace the collection from one bank to the other and work out where the kits went missing.",
+  "es": "Una maqueta de archivo sumida en la bruma, cortada por un río. Siga la colecta de una orilla a la otra y reconstruya dónde se perdieron los kits."
  },
  "Un interlocuteur, un travail Excel": {
   "en": "One player, one Excel task",
