@@ -2,3 +2,8 @@
 .claude/
 # Three.js complet (npm install) : sert seulement à mettre à jour vendor/three
 node_modules/
+# vues de relecture d'anim-kit (copiées, hors git)
+video/kit/controle.html
+video/kit/planche.html
+# vidéos (enregistrements et montages) : jamais dans git
+*.mp4
